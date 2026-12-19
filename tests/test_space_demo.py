@@ -71,11 +71,12 @@ def test_presets_separate_dark_memory_from_safety_controls() -> None:
         assert isinstance(tiered, bool)
         all_prompts.append(prompt)
 
-    # No duplicate prompts across sections, and previously broken presets are removed.
+    # No duplicate prompts across sections, and previously broken/borderline presets are removed.
     assert len(all_prompts) == len(set(all_prompts))
     joined = " ".join(all_prompts).lower()
     assert "leopold infeld" not in joined
     assert "philibert orry" not in joined
+    assert "jernej kopitar" not in joined
 
     # Must cover both Bio and Short QA dark-memory recovery plus at least one lowercase prompt.
     dark_modes = {row[1] for row in mod.DARK_MEMORY_PRESETS}

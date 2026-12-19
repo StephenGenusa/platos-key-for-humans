@@ -206,7 +206,7 @@ with gr.Blocks(title="Plato's Key — Donor-Absent Entity Sidecar Demo", css=CUS
         prompt_in = gr.Textbox(
             label="Prompt",
             value=str(DARK_MEMORY_PRESETS[0][0]),
-            placeholder="Ask about a rare entity (e.g., Jernej Kopitar, Ugonna Onyekwe, Hebbe Falls, Nigel Sheinwald)...",
+            placeholder="Ask about a rare entity (e.g., Lillian Lawrence, Ugonna Onyekwe, Rick Ley, Hebbe Falls)...",
             lines=2,
             scale=4,
         )
@@ -262,7 +262,7 @@ with gr.Blocks(title="Plato's Key — Donor-Absent Entity Sidecar Demo", css=CUS
 
     with gr.Accordion(f"Check if an entity is in the {BANK_STATS['loaded_entities']:,}-entity sidecar", open=False):
         with gr.Row():
-            check_in = gr.Textbox(label="Entity Name", placeholder="e.g. Jernej Kopitar, Ugonna Onyekwe, Hebbe Falls, Slam Stewart")
+            check_in = gr.Textbox(label="Entity Name", placeholder="e.g. Lillian Lawrence, Ugonna Onyekwe, Rick Ley, Hebbe Falls")
             check_btn = gr.Button("Check Bank Coverage")
         check_out = gr.Markdown()
         check_btn.click(lookup_entity, inputs=check_in, outputs=check_out)

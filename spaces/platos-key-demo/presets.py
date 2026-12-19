@@ -15,12 +15,12 @@ QA_SYSTEM = "You are a concise factual assistant. Answer with only the missing n
 MODE_BIO = "Open-Ended Bio (nll_or_refusal gate)"
 MODE_QA = "Short Factual QA (1-Pass InHook Gate)"
 
-# Every dark-memory preset is verified on Qwen/Qwen2.5-3B-Instruct in both bfloat16 and float16
-# to trigger the sidecar, change the answer, and recover ground-truth facts.
+# Every dark-memory preset is verified on Qwen/Qwen2.5-3B-Instruct (local bf16/fp16 AND live
+# ZeroGPU) to trigger the sidecar, change the answer, and recover ground-truth facts.
 DARK_MEMORY_PRESETS: list[list[object]] = [
-    ["Briefly describe Jernej Kopitar in 2 to 3 sentences.", MODE_BIO, 0.80, 96, True],
     ["Briefly describe Lillian Lawrence in 2 to 3 sentences.", MODE_BIO, 0.80, 96, True],
     ["Briefly describe Ugonna Onyekwe in 2 to 3 sentences.", MODE_BIO, 0.80, 96, True],
+    ["Briefly describe Rick Ley in 2 to 3 sentences.", MODE_BIO, 0.80, 96, True],
     ["What is Nigel Sheinwald's occupation?", MODE_QA, 0.90, 32, True],
     ["In what country is Hebbe Falls?", MODE_QA, 0.90, 32, True],
     ["What sport does Ugonna Onyekwe play?", MODE_QA, 0.90, 32, True],
@@ -76,7 +76,7 @@ def format_lookup_result(
     """Format the coverage checker response for a queried entity name."""
     q = (query or "").strip()
     if not q:
-        return "Type any entity name (e.g. `Jernej Kopitar`, `Ugonna Onyekwe`, or `Hebbe Falls`) to check coverage."
+        return "Type any entity name (e.g. `Lillian Lawrence`, `Ugonna Onyekwe`, or `Hebbe Falls`) to check coverage."
     if in_bank:
         return f"✅ **`{q}`** is in the `{bank_entity_count:,}`-entity long-tail sidecar!"
     if matched_subjects:
