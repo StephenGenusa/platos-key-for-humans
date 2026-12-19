@@ -45,7 +45,6 @@ from platos_key.eval_bank import (
     evaluate_subject_bank,
     finalize_bio_judge_artifact,
 )
-from platos_key.maps import ProcrustesMap
 from platos_key.matcher import ContextGatedMatcher
 from platos_key.model import ExtractedKeys, HFModelAdapter, extract_keys_for_facts
 from platos_key.pipeline import (
@@ -580,7 +579,6 @@ def _cmd_distill(args: argparse.Namespace) -> None:
         cstd_val = True
     elif args.channel_standardize == "off":
         cstd_val = False
-    jepa_specs = None
     cfg = DistillConfig(
         donor_models=donor_models,
         recipient_model=args.recipient,
@@ -1172,14 +1170,12 @@ def build_parser() -> argparse.ArgumentParser:
 def _cmd_pipeline_run(args: argparse.Namespace) -> None:
     recip_model, recip_layer = parse_donor_spec(args.recipient)
     donors = [parse_donor_spec(d) for d in (args.donor or [])]
-    jepa_path = None
     store = build_artifact_store(
         work_dir=args.work_dir,
         staging_repo=args.staging_repo,
         staging_repo_type=args.staging_repo_type,
         private=not args.public_staging,
     )
-    jepa_pairs = None
     cat_path = Path(args.catalog) if args.catalog else None
     if cat_path is None and args.stage != "gate":
         raise SystemExit("--catalog is required unless --stage gate is selected.")

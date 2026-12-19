@@ -2,26 +2,20 @@
 
 from __future__ import annotations
 
-import hashlib
 import json
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Literal, Sequence
+from typing import Any, Literal
 
 import numpy as np
 import torch
 from numpy.typing import ArrayLike, NDArray
 
-from platos_key.datasets import Fact, load_counterfact, load_facts_jsonl
-from platos_key.utils import filter_norm_outliers
 
 from platos_key.maps import AffineMap, ProcrustesMap, _npz_path
 from platos_key.model import (
-    ExtractedKeys,
     HFModelAdapter,
-    _resolve_blocks,
-    extract_keys_for_facts,
 )
 
 FloatArray = NDArray[np.float64]

@@ -39,8 +39,9 @@ jobs:
         run: |
           .venv/bin/platos-key --help
           .venv/bin/platos-key bank --help
-          .venv/bin/platos-key diff --help
-          .venv/bin/platos-key steer --help
+          .venv/bin/platos-key subject-bank --help
+          .venv/bin/platos-key serve --help
+          .venv/bin/platos-key eval-bank --help
 
       - name: Build sdist and wheel
         if: matrix.python-version == '3.12'

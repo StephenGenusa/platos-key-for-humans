@@ -1,6 +1,6 @@
 [project]
 name = "platos-key-for-humans"
-version = "0.12.0"
+version = "0.12.1"
 description = "Donor-absent entity-memory sidecars for local LLMs via cross-model representation alignment"
 readme = "README.md"
 license = "MIT"
