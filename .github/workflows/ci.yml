@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12", "3.13"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+        with:
+          enable-cache: true
+
+      - name: Set up Python ${{ matrix.python-version }}
+        run: uv python install ${{ matrix.python-version }}
+
+      - name: Sync locked environment from uv.lock
+        run: uv sync --locked --python ${{ matrix.python-version }}
+
+      - name: Lint with ruff
+        run: .venv/bin/ruff check src/ tests/ examples/
+
+      - name: Run unit tests
+        run: .venv/bin/pytest -v
+
+      - name: Verify CLI entrypoint
+        run: |
+          .venv/bin/platos-key --help
+          .venv/bin/platos-key bank --help
+          .venv/bin/platos-key diff --help
+          .venv/bin/platos-key steer --help
+
+      - name: Build sdist and wheel
+        if: matrix.python-version == '3.12'
+        run: uv build

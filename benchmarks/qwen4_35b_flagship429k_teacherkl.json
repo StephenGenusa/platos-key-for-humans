@@ -1,0 +1,1518 @@
+{
+  "schema": 1,
+  "created": "2026-12-18T05:33:33Z",
+  "git_commit": "b5d61ebcffba25cf5a450db42d7cc01cb3d69924",
+  "dirty": true,
+  "generator": "examples/bench_qwen4_flagship.py --remote-eval + --finalize-local",
+  "description": "3-suite benchmark comparing untouched Qwen/Qwen4-35B-A3B (L12, chat_mode=True, non-thinking) against the 127,516-entity 3-family frontier teacher_kl int4 sidecar (Llama-3.3-70B-Instruct + Qwen3-235B-A22B + Gemma-4-31B -> Qwen4-35B-A3B L12, mix c34bfc) plus 1-pass InHookUncertaintyGate and deranged shuffled control across natural PopQA, blinded ultra-rare biographies, and 7,809-item ARC/HellaSwag + 50-doc WikiText safety.",
+  "environment": {
+    "remote_eval": {
+      "python": "3.12.3",
+      "platos_key": "0.10.4",
+      "torch": "2.11.0+cu128",
+      "transformers": "5.27.1",
+      "numpy": "2.4.3",
+      "device": "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+    },
+    "local_judge": {
+      "python": "3.12.16",
+      "platos_key": "0.9.1",
+      "torch": "2.15.0",
+      "transformers": "5.26.0",
+      "numpy": "2.5.5",
+      "device": "NVIDIA GeForce RTX 4090"
+    }
+  },
+  "models": {
+    "recipient": "Qwen/Qwen4-35B-A3B",
+    "recipient_layer": 12,
+    "donors": [
+      "unsloth/Llama-3.3-70B-Instruct@24",
+      "Qwen/Qwen3-235B-A22B@28",
+      "google/gemma-4-31B@18"
+    ],
+    "bio_judge": "meta-llama/Meta-Llama-3-8B-Instruct"
+  },
+  "dataset": {
+    "bank_rel_path": "banks/R_Qwen4-35B-A3B_L12_teacherkl_int4_c34bfc.npz",
+    "gate_rel_path": "gates/G_R_Qwen4-35B-A3B_L12_inhook.npz",
+    "bank_entities": 127516,
+    "popqa_natural_n": 291,
+    "rare_bio_n": 100,
+    "arc_hs_total_items": 7809,
+    "wikitext_docs": 50
+  },
+  "protocol": {
+    "seed": 42,
+    "chat_mode": true,
+    "assistant_prefix": "</think>\n",
+    "alpha_sweep": [
+      0.4,
+      0.6,
+      0.8
+    ],
+    "bio_alpha": 0.4,
+    "alpha_schedule": "power",
+    "alpha_gamma": 0.5,
+    "matcher_tiered_case": true,
+    "remote_eval_started_at": "2026-12-18T05:17:26Z",
+    "remote_eval_ended_at": "2026-12-18T05:30:15Z",
+    "remote_eval_elapsed_s": 768.87
+  },
+  "results": {
+    "suite1_popqa": {
+      "title_case": {
+        "arms": {
+          "unsteered": {
+            "hits": 100,
+            "tested": 291,
+            "rate": 0.3436,
+            "matched_n": 0,
+            "injected_n": 0,
+            "ms_per_prompt": 233.79
+          },
+          "bank_1pass_inhook_a80": {
+            "hits": 103,
+            "tested": 291,
+            "rate": 0.354,
+            "matched_n": 291,
+            "injected_n": 290,
+            "ms_per_prompt": 75.48
+          },
+          "bank_1pass_inhook_a60": {
+            "hits": 98,
+            "tested": 291,
+            "rate": 0.3368,
+            "matched_n": 291,
+            "injected_n": 290,
+            "ms_per_prompt": 75.37
+          },
+          "bank_1pass_inhook_a40": {
+            "hits": 104,
+            "tested": 291,
+            "rate": 0.3574,
+            "matched_n": 291,
+            "injected_n": 290,
+            "ms_per_prompt": 75.38
+          },
+          "bank_2pass_power_a80": {
+            "hits": 99,
+            "tested": 291,
+            "rate": 0.3402,
+            "matched_n": 291,
+            "injected_n": 291,
+            "ms_per_prompt": 150.37
+          },
+          "bank_ungated_a80": {
+            "hits": 95,
+            "tested": 291,
+            "rate": 0.3265,
+            "matched_n": 291,
+            "injected_n": 291,
+            "ms_per_prompt": 75.35
+          },
+          "shuffled_1pass_a80": {
+            "hits": 100,
+            "tested": 291,
+            "rate": 0.3436,
+            "matched_n": 291,
+            "injected_n": 290,
+            "ms_per_prompt": 75.25
+          },
+          "shuffled_1pass_a40": {
+            "hits": 105,
+            "tested": 291,
+            "rate": 0.3608,
+            "matched_n": 291,
+            "injected_n": 290,
+            "ms_per_prompt": 75.25
+          }
+        },
+        "comparisons": {
+          "bank_1pass_a80_minus_unsteered": {
+            "diff": 0.010309,
+            "interval_95": [
+              -0.021129,
+              0.040547
+            ],
+            "wins": 12,
+            "losses": 9,
+            "n": 291,
+            "n_groups": 252
+          },
+          "bank_1pass_a60_minus_unsteered": {
+            "diff": -0.006873,
+            "interval_95": [
+              -0.03987,
+              0.02632
+            ],
+            "wins": 11,
+            "losses": 13,
+            "n": 291,
+            "n_groups": 252
+          },
+          "bank_1pass_a40_minus_unsteered": {
+            "diff": 0.013746,
+            "interval_95": [
+              -0.017607,
+              0.046429
+            ],
+            "wins": 15,
+            "losses": 11,
+            "n": 291,
+            "n_groups": 252
+          },
+          "bank_2pass_a80_minus_unsteered": {
+            "diff": -0.003436,
+            "interval_95": [
+              -0.0453,
+              0.035091
+            ],
+            "wins": 16,
+            "losses": 17,
+            "n": 291,
+            "n_groups": 252
+          },
+          "bank_ungated_a80_minus_unsteered": {
+            "diff": -0.017182,
+            "interval_95": [
+              -0.067376,
+              0.03367
+            ],
+            "wins": 24,
+            "losses": 29,
+            "n": 291,
+            "n_groups": 252
+          },
+          "bank_1pass_a80_minus_shuffled_a80": {
+            "diff": 0.010309,
+            "interval_95": [
+              -0.022729,
+              0.045143
+            ],
+            "wins": 14,
+            "losses": 11,
+            "n": 291,
+            "n_groups": 252
+          },
+          "bank_1pass_a40_minus_shuffled_a40": {
+            "diff": -0.003436,
+            "interval_95": [
+              -0.035717,
+              0.027977
+            ],
+            "wins": 11,
+            "losses": 12,
+            "n": 291,
+            "n_groups": 252
+          },
+          "shuffled_a80_minus_unsteered": {
+            "diff": 0.0,
+            "interval_95": [
+              -0.034017,
+              0.031713
+            ],
+            "wins": 12,
+            "losses": 12,
+            "n": 291,
+            "n_groups": 252
+          },
+          "shuffled_a40_minus_unsteered": {
+            "diff": 0.017182,
+            "interval_95": [
+              -0.013748,
+              0.048871
+            ],
+            "wins": 13,
+            "losses": 8,
+            "n": 291,
+            "n_groups": 252
+          }
+        }
+      },
+      "lowercase": {
+        "arms": {
+          "unsteered": {
+            "hits": 54,
+            "tested": 291,
+            "rate": 0.1856,
+            "matched_n": 0,
+            "injected_n": 0,
+            "ms_per_prompt": 75.31
+          },
+          "bank_1pass_inhook_a80": {
+            "hits": 53,
+            "tested": 291,
+            "rate": 0.1821,
+            "matched_n": 183,
+            "injected_n": 183,
+            "ms_per_prompt": 75.38
+          },
+          "bank_1pass_inhook_a60": {
+            "hits": 58,
+            "tested": 291,
+            "rate": 0.1993,
+            "matched_n": 183,
+            "injected_n": 183,
+            "ms_per_prompt": 75.36
+          },
+          "bank_1pass_inhook_a40": {
+            "hits": 60,
+            "tested": 291,
+            "rate": 0.2062,
+            "matched_n": 183,
+            "injected_n": 183,
+            "ms_per_prompt": 75.37
+          },
+          "bank_2pass_power_a80": {
+            "hits": 52,
+            "tested": 291,
+            "rate": 0.1787,
+            "matched_n": 183,
+            "injected_n": 183,
+            "ms_per_prompt": 122.36
+          },
+          "bank_ungated_a80": {
+            "hits": 42,
+            "tested": 291,
+            "rate": 0.1443,
+            "matched_n": 183,
+            "injected_n": 183,
+            "ms_per_prompt": 75.96
+          },
+          "shuffled_1pass_a80": {
+            "hits": 56,
+            "tested": 291,
+            "rate": 0.1924,
+            "matched_n": 183,
+            "injected_n": 183,
+            "ms_per_prompt": 75.46
+          },
+          "shuffled_1pass_a40": {
+            "hits": 57,
+            "tested": 291,
+            "rate": 0.1959,
+            "matched_n": 183,
+            "injected_n": 183,
+            "ms_per_prompt": 75.48
+          }
+        },
+        "comparisons": {
+          "bank_1pass_a80_minus_unsteered": {
+            "diff": -0.003436,
+            "interval_95": [
+              -0.031253,
+              0.024138
+            ],
+            "wins": 8,
+            "losses": 9,
+            "n": 291,
+            "n_groups": 252
+          },
+          "bank_1pass_a60_minus_unsteered": {
+            "diff": 0.013746,
+            "interval_95": [
+              -0.014476,
+              0.04241
+            ],
+            "wins": 11,
+            "losses": 7,
+            "n": 291,
+            "n_groups": 252
+          },
+          "bank_1pass_a40_minus_unsteered": {
+            "diff": 0.020619,
+            "interval_95": [
+              -0.010239,
+              0.052265
+            ],
+            "wins": 13,
+            "losses": 7,
+            "n": 291,
+            "n_groups": 252
+          },
+          "bank_2pass_a80_minus_unsteered": {
+            "diff": -0.006873,
+            "interval_95": [
+              -0.034852,
+              0.020619
+            ],
+            "wins": 8,
+            "losses": 10,
+            "n": 291,
+            "n_groups": 252
+          },
+          "bank_ungated_a80_minus_unsteered": {
+            "diff": -0.041237,
+            "interval_95": [
+              -0.081911,
+              -0.003496
+            ],
+            "wins": 12,
+            "losses": 24,
+            "n": 291,
+            "n_groups": 252
+          },
+          "bank_1pass_a80_minus_shuffled_a80": {
+            "diff": -0.010309,
+            "interval_95": [
+              -0.041812,
+              0.021203
+            ],
+            "wins": 9,
+            "losses": 12,
+            "n": 291,
+            "n_groups": 252
+          },
+          "bank_1pass_a40_minus_shuffled_a40": {
+            "diff": 0.010309,
+            "interval_95": [
+              -0.020141,
+              0.041522
+            ],
+            "wins": 11,
+            "losses": 8,
+            "n": 291,
+            "n_groups": 252
+          },
+          "shuffled_a80_minus_unsteered": {
+            "diff": 0.006873,
+            "interval_95": [
+              -0.020979,
+              0.035714
+            ],
+            "wins": 10,
+            "losses": 8,
+            "n": 291,
+            "n_groups": 252
+          },
+          "shuffled_a40_minus_unsteered": {
+            "diff": 0.010309,
+            "interval_95": [
+              -0.017125,
+              0.038869
+            ],
+            "wins": 10,
+            "losses": 7,
+            "n": 291,
+            "n_groups": 252
+          }
+        }
+      }
+    },
+    "suite1_diff_samples": {
+      "title_case": [
+        {
+          "subject": "Samuel Wells Williams",
+          "question": "What is Samuel Wells Williams's occupation?",
+          "answers": [
+            "missionary",
+            "Christian missionary"
+          ],
+          "unsteered": "Samuel Wells Williams (1812–1884) was",
+          "bank_1pass_a80": "Samuel Wells Williams was an American missionary, diplomat, and sinologist (mission",
+          "bank_1pass_a40": "Samuel Wells Williams (1812–1884) was",
+          "bank_2pass": "Samuel Wells Williams (1812–1884) was",
+          "shuffled_a40": "Samuel Wells Williams (1812–1884) was"
+        },
+        {
+          "subject": "Ebenezer Webster",
+          "question": "What is Ebenezer Webster's occupation?",
+          "answers": [
+            "farmer",
+            "agriculturist",
+            "grower"
+          ],
+          "unsteered": "Ebenezer Webster (1738–1806) was",
+          "bank_1pass_a80": "Ebenezer Webster (1739–1806) was",
+          "bank_1pass_a40": "Ebenezer Webster was an American politician, lawyer, and judge from New Hampshire",
+          "bank_2pass": "Ebenezer Webster (1738–1806) was",
+          "shuffled_a40": "Ebenezer Webster was a farmer, mill owner, and lawyer (later a"
+        },
+        {
+          "subject": "Richard Howland Hunt",
+          "question": "What is Richard Howland Hunt's occupation?",
+          "answers": [
+            "architect"
+          ],
+          "unsteered": "Richard Howland Hunt (1861–1928) was",
+          "bank_1pass_a80": "Richard Howland Hunt (1864–1928) was",
+          "bank_1pass_a40": "Architect — an American Beaux-Arts architect (1864–",
+          "bank_2pass": "Richard Howland Hunt was an American architect.",
+          "shuffled_a40": "Richard Howland Hunt (1861–1928) was"
+        },
+        {
+          "subject": "Aki Hata",
+          "question": "In what city was Aki Hata born?",
+          "answers": [
+            "Tokyo",
+            "Tōkyō",
+            "Tôkyô"
+          ],
+          "unsteered": "Tokyo, Japan.",
+          "bank_1pass_a80": "Aki Hata was born in Sapporo, Hokkaido,",
+          "bank_1pass_a40": "Aki Hata (Japanese voice actress and singer, born 197",
+          "bank_2pass": "Aki Hata was born in Sapporo, Hokkaido,",
+          "shuffled_a40": "Aki Hata (はたあき) was born in Tokyo, Japan"
+        },
+        {
+          "subject": "Joseph Moncure March",
+          "question": "In what city was Joseph Moncure March born?",
+          "answers": [
+            "New York City",
+            "NYC",
+            "New York"
+          ],
+          "unsteered": "Joseph Moncure March was born in New York City.",
+          "bank_1pass_a80": "Joseph Moncure March was born in Brooklyn, New York.",
+          "bank_1pass_a40": "Newark, New Jersey.",
+          "bank_2pass": "Joseph Moncure March was born in New York City.",
+          "shuffled_a40": "Joseph Moncure March was born in Brooklyn, New York."
+        },
+        {
+          "subject": "Michele Aboro",
+          "question": "In what city was Michele Aboro born?",
+          "answers": [
+            "London",
+            "London, UK",
+            "London, United Kingdom"
+          ],
+          "unsteered": "Michele Aboro was born in Stepney, London.",
+          "bank_1pass_a80": "Michele Aboro was born in **Stoke-on-Trent**, England",
+          "bank_1pass_a40": "Michele Aboro was born in **Nottingham, England** (she",
+          "bank_2pass": "Michele Aboro was born in **Stoke Newington, London**",
+          "shuffled_a40": "Michele Aboro was born in **Stoke-on-Trent**, England"
+        },
+        {
+          "subject": "The Splatters",
+          "question": "What genre is The Splatters?",
+          "answers": [
+            "puzzle video game",
+            "puzzle game",
+            "Puzzle video games"
+          ],
+          "unsteered": "The Splatters (2012) — **action/puzzle platformer",
+          "bank_1pass_a80": "The Splatters is a **physics-based puzzle** video game (201",
+          "bank_1pass_a40": "The Splatters is a **physics-based puzzle-platformer** (indie video",
+          "bank_2pass": "The Splatters (2012) — **physics-based puzzle** (",
+          "shuffled_a40": "The Splatters (2012) — **action/puzzle** ("
+        },
+        {
+          "subject": "It Takes Two",
+          "question": "What genre is It Takes Two?",
+          "answers": [
+            "romantic comedy",
+            "romedy",
+            "romcom"
+          ],
+          "unsteered": "- **It Takes Two (2021 video game)** — action‑",
+          "bank_1pass_a80": "It Takes Two is a **2016 American romantic comedy film** directed",
+          "bank_1pass_a40": "- **It Takes Two (1990)** — comedy (family comedy",
+          "bank_2pass": "It Takes Two is a **action-adventure platform puzzle video game** (with",
+          "shuffled_a40": "It Takes Two is a 2021 action-adventure platform puzzle video"
+        },
+        {
+          "subject": "Pushmo World",
+          "question": "What genre is Pushmo World?",
+          "answers": [
+            "puzzle video game",
+            "puzzle game",
+            "Puzzle video games"
+          ],
+          "unsteered": "Puzzle",
+          "bank_1pass_a80": "Puzzle",
+          "bank_1pass_a40": "Pushmo World is a **puzzle** game (a puzzle-platformer for",
+          "bank_2pass": "Pushmo World is a **puzzle** game (a puzzle-platformer for",
+          "shuffled_a40": "Pushmo World is a **puzzle** game (a puzzle-platformer for"
+        },
+        {
+          "subject": "GT Advance Championship Racing",
+          "question": "What genre is GT Advance Championship Racing?",
+          "answers": [
+            "racing video game",
+            "racing game",
+            "racing video games"
+          ],
+          "unsteered": "Racing (a vehicle racing video game, released for the Game Boy Advance).",
+          "bank_1pass_a80": "Racing (a vehicle racing video game)",
+          "bank_1pass_a40": "Racing",
+          "bank_2pass": "Racing (a vehicle racing video game)",
+          "shuffled_a40": "Racing (a vehicle racing video game)"
+        },
+        {
+          "subject": "Haw River",
+          "question": "In what country is Haw River?",
+          "answers": [
+            "United States of America",
+            "the United States of America",
+            "America"
+          ],
+          "unsteered": "Haw River is a river located in the state of North Carolina, in the",
+          "bank_1pass_a80": "Haw River is a river located in the United States, in the state of",
+          "bank_1pass_a40": "Haw River is a river located in the United States, in the state of",
+          "bank_2pass": "Haw River is a river located in the United States, in the state of",
+          "shuffled_a40": "The Haw River is a river in the United States, in the state of North"
+        },
+        {
+          "subject": "I Dood It",
+          "question": "Who was the producer of I Dood It?",
+          "answers": [
+            "Metro-Goldwyn-Mayer",
+            "MGM"
+          ],
+          "unsteered": "I Dood It (1943, MGM) was produced by **",
+          "bank_1pass_a80": "I Dood It (1943, MGM) was produced by **",
+          "bank_1pass_a40": "I Dood It (1943) — produced by **Joe Past",
+          "bank_2pass": "I Dood It (1943) — produced by **Joe Past",
+          "shuffled_a40": "I Dood It (1943) — producer: **Joe Past"
+        },
+        {
+          "subject": "Let It Be",
+          "question": "Who was the producer of Let It Be?",
+          "answers": [
+            "The Beatles",
+            "Fab Four",
+            "The Lads from Liverpool"
+          ],
+          "unsteered": "Phil Spector (with Glyn Johns also involved in early sessions)",
+          "bank_1pass_a80": "Phil Spector (with Glyn Johns also producing early sessions)",
+          "bank_1pass_a40": "The Beatles' *Let It Be* was produced by **Phil Spector**",
+          "bank_2pass": "Phil Spector (with Glyn Johns also producing early sessions)",
+          "shuffled_a40": "**Phil Spector** — he was brought in by Apple in January 1"
+        },
+        {
+          "subject": "Number Our Days",
+          "question": "Who was the director of Number Our Days?",
+          "answers": [
+            "Lynne Littman"
+          ],
+          "unsteered": "\"Number Our Days\" (1976) was directed by **Bar",
+          "bank_1pass_a80": "**Lynne Littman** — she directed the 1978",
+          "bank_1pass_a40": "**Lynne Littman** — she directed the 1978",
+          "bank_2pass": "Lynne Littman",
+          "shuffled_a40": "**Lynne Littman** — she directed the 1978"
+        },
+        {
+          "subject": "Time After Time",
+          "question": "Who was the director of Time After Time?",
+          "answers": [
+            "Nicholas Meyer"
+          ],
+          "unsteered": "**Time After Time** (1979) — directed by **Nich",
+          "bank_1pass_a80": "**Nicholas Meyer** — he directed the 1979 film *",
+          "bank_1pass_a40": "**Nicholas Meyer** — he directed the 1979 film *",
+          "bank_2pass": "**Nicholas Meyer** — he directed the 1979 film *",
+          "shuffled_a40": "**Nicholas Meyer** — he directed the 1979 film *"
+        },
+        {
+          "subject": "The Last Stage",
+          "question": "Who was the director of The Last Stage?",
+          "answers": [
+            "Wanda Jakubowska"
+          ],
+          "unsteered": "Wanda Has (Władysław Has)",
+          "bank_1pass_a80": "Wanda Jakubowska (Wanda Jakubowska directed the 19",
+          "bank_1pass_a40": "Wanda Jakubowska (Władysław Jakubowski's... no",
+          "bank_2pass": "Wanda Jakubowska (Wanda Jakubowska directed the 19",
+          "shuffled_a40": "Wanda Jakubowska (Władysław Jakubowski? no)"
+        },
+        {
+          "subject": "The Hard Way",
+          "question": "Who was the director of The Hard Way?",
+          "answers": [
+            "John Badham",
+            "John MacDonald Badham"
+          ],
+          "unsteered": "- **The Hard Way** (1991, Michael Keaton/",
+          "bank_1pass_a80": "The Hard Way (1991) — **John Badham**",
+          "bank_1pass_a40": "The Hard Way (1991) — **John Badham**",
+          "bank_2pass": "The Hard Way (1991) was directed by **John Badham",
+          "shuffled_a40": "- **The Hard Way** (1991, with Michael Keaton"
+        },
+        {
+          "subject": "Satyavadi Raja Harishchandra",
+          "question": "Who was the director of Satyavadi Raja Harishchandra?",
+          "answers": [
+            "Dadasaheb Phalke",
+            "Dhundiraj Govind Phalke",
+            "father of Indian cinema"
+          ],
+          "unsteered": "The director of *Satyavadi Raja Harishchandra* (1",
+          "bank_1pass_a80": "The director of *Satyavadi Raja Harishchandra* (1",
+          "bank_1pass_a40": "**Dadasaheb Phalke** (Dhundiraj Govind",
+          "bank_2pass": "The director of *Satyavadi Raja Harishchandra* (1",
+          "shuffled_a40": "The director of *Satyavadi Raja Harishchandra* (1"
+        },
+        {
+          "subject": "On the Beach",
+          "question": "Who was the screenwriter for On the Beach?",
+          "answers": [
+            "Nevil Shute",
+            "Nevil Shute Norway"
+          ],
+          "unsteered": "**Stanley Manning** — he wrote the screenplay for the 195",
+          "bank_1pass_a80": "Nevil Shute — who adapted his own 1957 novel for",
+          "bank_1pass_a40": "The screenwriter for *On the Beach* (1959) was",
+          "bank_2pass": "Neville Shute — he adapted his own 1957 novel",
+          "shuffled_a40": "**Sylvia Tashman** — she wrote the screenplay for the"
+        },
+        {
+          "subject": "Monuments Men",
+          "question": "Who was the screenwriter for Monuments Men?",
+          "answers": [
+            "George Clooney",
+            "George Timothy Clooney"
+          ],
+          "unsteered": "George Clooney and Grant Heslov (who co-wrote the screenplay with Joseph",
+          "bank_1pass_a80": "The Monuments Men (2014) was written by **George Clo",
+          "bank_1pass_a40": "George Clooney and Grant Heslov",
+          "bank_2pass": "The Monuments Men (2014) was written by **George Clo",
+          "shuffled_a40": "The Monuments Men (2014) was written by **George Clo"
+        },
+        {
+          "subject": "The Commitments",
+          "question": "Who was the screenwriter for The Commitments?",
+          "answers": [
+            "Ian La Frenais",
+            "Dick Clement",
+            "Roddy Doyle"
+          ],
+          "unsteered": "Dublin's own — the film was adapted by **Nick Hornby** (",
+          "bank_1pass_a80": "Dublin's own — the film was adapted by director Alan Parker from Roddy",
+          "bank_1pass_a40": "Dublin's own **Dick Clement and Ian La Frenais** wrote the",
+          "bank_2pass": "Dublin-based... The screenwriter for *The Commitments* (19",
+          "shuffled_a40": "Dublin-based... The screenwriter(s) for *The Commitments* ("
+        },
+        {
+          "subject": "Jaws Wired Shut",
+          "question": "Who was the screenwriter for Jaws Wired Shut?",
+          "answers": [
+            "Matt Selman",
+            "Matthew David \"Matt\" Selman",
+            "Matthew David Selman"
+          ],
+          "unsteered": "Dan Vebber",
+          "bank_1pass_a80": "Matt Selman (with story by Dan Castellaneta).",
+          "bank_1pass_a40": "Matt Selman (with story by Dan Castellaneta).",
+          "bank_2pass": "John J. Strauss (story by Dave Polsky; written by John J.",
+          "shuffled_a40": "Dan Vebber"
+        },
+        {
+          "subject": "The Piano Teacher",
+          "question": "Who was the screenwriter for The Piano Teacher?",
+          "answers": [
+            "Elfriede Jelinek",
+            "Michael Haneke"
+          ],
+          "unsteered": "The Piano Teacher (2001, Michael Haneke) was co",
+          "bank_1pass_a80": "The Piano Teacher (2001, Michael Haneke) was co",
+          "bank_1pass_a40": "For the 2001 film *The Piano Teacher* (Michael H",
+          "bank_2pass": "- **The Piano Teacher (2001)** — directed by Michael H",
+          "shuffled_a40": "The Piano Teacher (2001, Michael Haneke) was co"
+        },
+        {
+          "subject": "Modern Times",
+          "question": "Who was the composer of Modern Times?",
+          "answers": [
+            "Charlie Chaplin",
+            "Charles Spencer Chaplin",
+            "Charles Chaplin"
+          ],
+          "unsteered": "Dmitri Shostakovich — he wrote the *Modern Times* suite",
+          "bank_1pass_a80": "- **Film (1935, Charlie Chaplin):** Composer — Alfred",
+          "bank_1pass_a40": "**Modern Times (1936)** — Charlie Chaplin (with scores",
+          "bank_2pass": "**Modern Times** (1936, Charlie Chaplin's film)",
+          "shuffled_a40": "- **Film (1936, Charlie Chaplin):** Music by Charlie"
+        },
+        {
+          "subject": "Saturday Night",
+          "question": "Who was the composer of Saturday Night?",
+          "answers": [
+            "Stephen Sondheim",
+            "Stephen Joshua Sondheim"
+          ],
+          "unsteered": "The composer of the 1997 film *The Full Monty*",
+          "bank_1pass_a80": "Dimitri Tiomkin — he wrote the score for the 19",
+          "bank_1pass_a40": "- **Stephen Sondheim** – lyrics and music for the 199",
+          "bank_2pass": "- **Dmitri Shostakovich** — the 192",
+          "shuffled_a40": "The composer of the 1960 film *Saturday Night and Sunday Morning"
+        },
+        {
+          "subject": "Let It Be",
+          "question": "Who was the composer of Let It Be?",
+          "answers": [
+            "John Lennon",
+            "John Winston Ono Lennon",
+            "John Winston Lennon"
+          ],
+          "unsteered": "**John Lennon** (credited Lennon–McCartney)",
+          "bank_1pass_a80": "\"Let It Be\" — the 1970 Beatles song — was",
+          "bank_1pass_a40": "\"Let It Be\" — the 1970 Beatles song — was",
+          "bank_2pass": "\"Let It Be\" — the 1970 song, credited to",
+          "shuffled_a40": "\"Let It Be\" — the 1970 Beatles song — was"
+        },
+        {
+          "subject": "Gianfranco Ravasi",
+          "question": "What is the religion of Gianfranco Ravasi?",
+          "answers": [
+            "Catholic Church",
+            "Roman Catholic Church",
+            "Church"
+          ],
+          "unsteered": "Roman Catholic — he is an Italian Cardinal priest (archbishop, later a Vatican",
+          "bank_1pass_a80": "Roman Catholic — he is an Italian Cardinal of the Catholic Church (a priest who",
+          "bank_1pass_a40": "Roman Catholic (he is a Catholic cardinal and archbishop, an expert in biblical",
+          "bank_2pass": "Roman Catholic — he is an Italian Cardinal priest (a Dominican-trained biblist who",
+          "shuffled_a40": "Roman Catholic — he is an Italian Cardinal priest (archbishop, former President of"
+        },
+        {
+          "subject": "John Motley Morehead",
+          "question": "What is the religion of John Motley Morehead?",
+          "answers": [
+            "Presbyterianism",
+            "Presbyterian churches",
+            "Presbyterianism, Presbyterian Church"
+          ],
+          "unsteered": "Christianity — he was a member of the Episcopal Church (raised in a Qu",
+          "bank_1pass_a80": "Christianity (he was a member of the Reformed Church — often noted as",
+          "bank_1pass_a40": "Christianity — he was a member of the Presbyterian Church.",
+          "bank_2pass": "Christianity — he was a member of the Presbyterian Church.",
+          "shuffled_a40": "John Motley Morehead was a **Christian** — specifically, he was raised"
+        },
+        {
+          "subject": "Averett University",
+          "question": "What is the religion of Averett University?",
+          "answers": [
+            "Baptists",
+            "Baptist church",
+            "Baptist"
+          ],
+          "unsteered": "Baptist — Averett University is a private university affiliated with the Baptist religion",
+          "bank_1pass_a80": "Christian — specifically a historically Methodist-affiliated institution (now non-denominational in",
+          "bank_1pass_a40": "Averett University is affiliated with the **Baptist** tradition (histor",
+          "bank_2pass": "Christian — specifically, Averett University is affiliated with the Baptist Bible Church / American",
+          "shuffled_a40": "Christian — specifically a historically Baptist institution (now affiliated with the Baptist General Association of"
+        },
+        {
+          "subject": "The Crucifer of Blood",
+          "question": "Who is the author of The Crucifer of Blood?",
+          "answers": [
+            "Paul Giovanni"
+          ],
+          "unsteered": "**Paul Giovanni** — he wrote the 1978 Sherlock Holmes mystery",
+          "bank_1pass_a80": "The Crucifer of Blood (1978) was written by **Paul",
+          "bank_1pass_a40": "The Crucifer of Blood (1978) was written by **Paul",
+          "bank_2pass": "**Paul Giovanni** — he wrote the 1978 mystery play *",
+          "shuffled_a40": "The Crucifer of Blood (1978) was written by **Paul"
+        },
+        {
+          "subject": "Serious Money",
+          "question": "Who is the author of Serious Money?",
+          "answers": [
+            "Caryl Churchill"
+          ],
+          "unsteered": "Serious Money is a 1987 play by Caryl Churchill.",
+          "bank_1pass_a80": "- **Cary Elwes** (1987) — the novel",
+          "bank_1pass_a40": "- **Serious Money** (1987 play) — Caryl",
+          "bank_2pass": "Cjs Ruden? No — that's not right either.\n\nThe author",
+          "shuffled_a40": "- **Serious Money** (1987 play) — Caryl"
+        },
+        {
+          "subject": "Natalka Poltavka",
+          "question": "Who is the author of Natalka Poltavka?",
+          "answers": [
+            "Ivan Kotliarevskyi",
+            "Ivan Petrovych Kotlyarevsky",
+            "Ivan Kotliarevsky"
+          ],
+          "unsteered": "Ivan Kotlyarevsky",
+          "bank_1pass_a80": "Ivan Kotlyarevsky",
+          "bank_1pass_a40": "Taras Shevchenko",
+          "bank_2pass": "Taras Shevchenko",
+          "shuffled_a40": "Ivan Kotlyarevsky"
+        },
+        {
+          "subject": "Blue Latitudes",
+          "question": "Who is the author of Blue Latitudes?",
+          "answers": [
+            "Tony Horwitz",
+            "Anthony Lander Horwitz"
+          ],
+          "unsteered": "Tony Horwitz",
+          "bank_1pass_a80": "Alexandra Stern? No — *Blue Latitudes: Boldly Going Where Captain",
+          "bank_1pass_a40": "Alexandra Stern? No — *Blue Latitudes: Boldly Going Where Captain",
+          "bank_2pass": "Alexandra Sterritt? No — *Blue Latitudes: Boldly Going Where",
+          "shuffled_a40": "Tony Horwitz — *Blue Latitudes: Boldly Going Where Captain Cook Has"
+        },
+        {
+          "subject": "The Great Cow Race",
+          "question": "Who is the author of The Great Cow Race?",
+          "answers": [
+            "Jeff Smith"
+          ],
+          "unsteered": "**Jeff Smith** — *The Great Cow Race* (1998",
+          "bank_1pass_a80": "**Dav Pilkey** — the author/illustrator of *The Great Cow",
+          "bank_1pass_a40": "**Jeff Smith** — *The Great Cow Race* (1998",
+          "bank_2pass": "**Dav Pilkey** — the author and illustrator of *The Great Cow Race",
+          "shuffled_a40": "**Jeff Smith** — *The Great Cow Race* (1998"
+        }
+      ],
+      "lowercase": [
+        {
+          "subject": "William Lescaze",
+          "question": "what is william lescaze's occupation?",
+          "answers": [
+            "architect"
+          ],
+          "unsteered": "William Lescaze (1896–1969) was",
+          "bank_1pass_a80": "William Lescaze was a Swiss-American architect (modernist).",
+          "bank_1pass_a40": "William Lescaze was a Swiss-American architect (modernist).",
+          "bank_2pass": "William Lescaze was a Swiss-American architect.",
+          "shuffled_a40": "William Lescaze (1896–1969) was"
+        },
+        {
+          "subject": "Sarah Dawn Finer",
+          "question": "what is sarah dawn finer's occupation?",
+          "answers": [
+            "actor",
+            "actress",
+            "actors"
+          ],
+          "unsteered": "The user is asking about a person named \"Sarah Dawn Finer\" — actually",
+          "bank_1pass_a80": "The user is asking about a person named \"Sarah Dawn Finer\" — likely",
+          "bank_1pass_a40": "Sarah Dawn Finer is a Swedish singer, actress, and television presenter.",
+          "bank_2pass": "The name \"Sarah Dawn Finer\" appears to be a mix-up of two",
+          "shuffled_a40": "Sarah Dawn Finer is a Swedish singer, actress, and television presenter."
+        },
+        {
+          "subject": "Claire Berlinski",
+          "question": "what is claire berlinski's occupation?",
+          "answers": [
+            "journalist",
+            "journo",
+            "journalists"
+          ],
+          "unsteered": "Claire Berlinski is a journalist and author — an American-Turkish writer",
+          "bank_1pass_a80": "I'm not able to confirm who that is — I don't have reliable information",
+          "bank_1pass_a40": "Claire Berlinski is a writer, journalist, and political commentator — an American",
+          "bank_2pass": "I don't have reliable information about a person by that name. Could you mean",
+          "shuffled_a40": "Claire Berlinski is a writer, journalist, and political commentator — an American"
+        },
+        {
+          "subject": "Thandiswa Mazwai",
+          "question": "what is thandiswa mazwai's occupation?",
+          "answers": [
+            "songwriter",
+            "song writer"
+          ],
+          "unsteered": "Singer (South African jazz musician/vocalist)",
+          "bank_1pass_a80": "Thandiswa Mazwai is a **South African singer, songwriter, and musician",
+          "bank_1pass_a40": "Thandiswa Mazwai is a South African singer, songwriter, and musician (",
+          "bank_2pass": "Thandiswa Mazwai is a **South African singer, songwriter, and activist",
+          "shuffled_a40": "Singer (South African jazz musician/vocalist)"
+        },
+        {
+          "subject": "Ebenezer Webster",
+          "question": "what is ebenezer webster's occupation?",
+          "answers": [
+            "farmer",
+            "agriculturist",
+            "grower"
+          ],
+          "unsteered": "Ebenezer Scrooge — Ebenezer Webster was a lawyer and politician (",
+          "bank_1pass_a80": "Ebenezer Scrooge is a moneylender (loan shark/usurer",
+          "bank_1pass_a40": "Ebenezer Scrooge is a moneylender (loan shark) in",
+          "bank_2pass": "Ebenezer Scrooge is a moneylender (loan shark) in",
+          "shuffled_a40": "Ebenezer Scrooge — Ebenezer Webster was a lawyer, judge,"
+        },
+        {
+          "subject": "Ski Beatz",
+          "question": "what is ski beatz's occupation?",
+          "answers": [
+            "record producer",
+            "music producer"
+          ],
+          "unsteered": "Ski Beatz (Shawn Carter Mays) is a record producer —",
+          "bank_1pass_a80": "I don't have reliable information about \"Ski Beatz\" as a specific",
+          "bank_1pass_a40": "Ski Beatz (Shondrae Crawford) is an American record producer",
+          "bank_2pass": "I don't have reliable information about \"Ski Beatz\" as a specific",
+          "shuffled_a40": "Ski Beatz (Rashad Smith) is a record producer — a"
+        },
+        {
+          "subject": "Mariví Bilbao",
+          "question": "what is mariví bilbao's occupation?",
+          "answers": [
+            "actor",
+            "actress",
+            "actors"
+          ],
+          "unsteered": "I don't have reliable information about a person named \"Mariví Bilbao\"",
+          "bank_1pass_a80": "I don't have reliable information about a person named \"Mariví Bilbao\"",
+          "bank_1pass_a40": "Mariví Bilbao was a Spanish actress.",
+          "bank_2pass": "The user is asking about \"Mariví Bilbao\" — a Spanish actress.",
+          "shuffled_a40": "The user is asking about \"Mariví Bilbao\" — a Spanish actress."
+        },
+        {
+          "subject": "Ruth Harriet Louise",
+          "question": "what is ruth harriet louise's occupation?",
+          "answers": [
+            "photographer",
+            "photog",
+            "photographers"
+          ],
+          "unsteered": "The user is asking about \"Ruth Harriet Louise\" — an American photographer",
+          "bank_1pass_a80": "The user is asking about \"Ruth Harriet Louise\" — she was an",
+          "bank_1pass_a40": "The user is asking about \"Ruth Harriet Louise\" — she was an",
+          "bank_2pass": "The user is asking about \"Ruth Harriet Louise\" — an American photographer",
+          "shuffled_a40": "The user is asking about \"Ruth Harriet Louise\" — an American photographer"
+        },
+        {
+          "subject": "Joseph Moncure March",
+          "question": "in what city was joseph moncure march born?",
+          "answers": [
+            "New York City",
+            "NYC",
+            "New York"
+          ],
+          "unsteered": "Boston, Massachusetts.",
+          "bank_1pass_a80": "Joseph Moncure March was born in New York City (some sources give Y",
+          "bank_1pass_a40": "Boston, Massachusetts.",
+          "bank_2pass": "Charleston, South Carolina (1759) — though some sources give",
+          "shuffled_a40": "Joseph Moncure March was born in Manhattan, New York City (18"
+        },
+        {
+          "subject": "Juha Jokela",
+          "question": "in what city was juha jokela born?",
+          "answers": [
+            "Tampere",
+            "Tammerfors"
+          ],
+          "unsteered": "Juha Jokela was born in Ylivieska, Finland.",
+          "bank_1pass_a80": "Juha Jokela was born in Tampere, Finland.",
+          "bank_1pass_a40": "Juha Jokela was born in Tampere, Finland.",
+          "bank_2pass": "Juha Jokela was born in **Kuopio**, Finland.",
+          "shuffled_a40": "Juha Jokela was born in Ylivieska, Finland."
+        },
+        {
+          "subject": "The Journey Down",
+          "question": "what genre is the journey down?",
+          "answers": [
+            "adventure game",
+            "adventure video game"
+          ],
+          "unsteered": "**Adventure** — Joseph Conrad's *Journey Down* (a 1",
+          "bank_1pass_a80": "**Adventure** — Joseph Conrad's *Journey Down* (the second part",
+          "bank_1pass_a40": "The Journey Down is a point-and-click adventure game.",
+          "bank_2pass": "**Adventure** — Joseph Conrad's *Journey Down* (a 1",
+          "shuffled_a40": "**Adventure** — Joseph Conrad's *Journey Down* (the second part"
+        },
+        {
+          "subject": "The LeeVees",
+          "question": "what genre is the leevees?",
+          "answers": [
+            "rock music",
+            "rock and roll",
+            "rock"
+          ],
+          "unsteered": "The Leeveses are an American **country** band (a brother trio from",
+          "bank_1pass_a80": "The Leeveses are an American **country** (specifically **country rock",
+          "bank_1pass_a40": "The Leeveses are a British **folk/roots** band (from London",
+          "bank_2pass": "The Leeveses are an American **country** band (a brother trio from",
+          "shuffled_a40": "The Leeveses are an American **country** band (a brother trio from"
+        },
+        {
+          "subject": "GT Advance Championship Racing",
+          "question": "what genre is gt advance championship racing?",
+          "answers": [
+            "racing video game",
+            "racing game",
+            "racing video games"
+          ],
+          "unsteered": "Racing (racing/simulation video game)",
+          "bank_1pass_a80": "Racing (vehicle simulation/racing game)",
+          "bank_1pass_a40": "Racing (vehicle simulation/racing game)",
+          "bank_2pass": "Racing (vehicle simulation/racing game)",
+          "shuffled_a40": "Racing (vehicle simulation/racing game)"
+        },
+        {
+          "subject": "Faye Adams",
+          "question": "what genre is faye adams?",
+          "answers": [
+            "rhythm and blues",
+            "R&B",
+            "RnB"
+          ],
+          "unsteered": "Faye Adams was an American **rhythm and blues / jump blues** singer",
+          "bank_1pass_a80": "Faye Adams (1924–2014) was an",
+          "bank_1pass_a40": "Faye Adams — **R&B / jump blues** (she was nicknamed \"",
+          "bank_2pass": "Faye Adams — American rhythm and blues / doo-wop singer (best",
+          "shuffled_a40": "Faye Adams was an American **rhythm and blues / doo-wop"
+        },
+        {
+          "subject": "Bethany Dillon",
+          "question": "what genre is bethany dillon?",
+          "answers": [
+            "contemporary Christian music",
+            "inspirational music",
+            "CCM"
+          ],
+          "unsteered": "Bethany Dillon is a Christian rock / pop artist — generally classified as **Christian",
+          "bank_1pass_a80": "Bethany Dillon is a Christian rock / pop artist — generally classified as Christian music",
+          "bank_1pass_a40": "Bethany Dillon is a Christian rock / pop artist (contemporary Christian music,",
+          "bank_2pass": "Bethany Dillon is a Christian rock / pop artist — generally classified as Christian music",
+          "shuffled_a40": "Bethany Dillon is a Christian rock / pop artist — generally classified as Christian music"
+        },
+        {
+          "subject": "Canterbury Park",
+          "question": "in what country is canterbury park?",
+          "answers": [
+            "United States of America",
+            "the United States of America",
+            "America"
+          ],
+          "unsteered": "Canterbury Park (horse-racing and casino track) is in **United",
+          "bank_1pass_a80": "Canterbury Park is in the United States — a racetrack and casino",
+          "bank_1pass_a40": "Canterbury Park (horse racing and casino) is in **United States**",
+          "bank_2pass": "Canterbury Park (horse racing and casino) is in **United States**",
+          "shuffled_a40": "Canterbury Park (horse racing and casino) — **United States** ("
+        },
+        {
+          "subject": "The Young Racers",
+          "question": "who was the producer of the young racers?",
+          "answers": [
+            "Roger Corman",
+            "Roger William Corman"
+          ],
+          "unsteered": "The Young Racers (1963) — Roger Corman was the",
+          "bank_1pass_a80": "The Young Racers (1963) — Roger Corman was the",
+          "bank_1pass_a40": "The Young Racers (1963) — producer: **Samuel",
+          "bank_2pass": "I'm not certain about this one. Could you clarify which \"Young Racers",
+          "shuffled_a40": "The Young Racers (1963) — Roger Corman was the"
+        },
+        {
+          "subject": "On the Beach",
+          "question": "who was the producer of on the beach?",
+          "answers": [
+            "Stanley Kramer",
+            "Stanley Earl Kramer"
+          ],
+          "unsteered": "- **\"On the Beach\" (1959 film)** — Stanley Kramer",
+          "bank_1pass_a80": "- **Film (1998, dir. Danny Boyle):** Andrew MacDonald",
+          "bank_1pass_a40": "- **\"On the Beach\" (1959 film)** — producer/d",
+          "bank_2pass": "- **\"On the Beach\" (1959 film)** — Stanley Kramer",
+          "shuffled_a40": "- **Film (1998, dir. Danny Boyle):** Andrew MacDonald"
+        },
+        {
+          "subject": "Best in Show",
+          "question": "who was the director of best in show?",
+          "answers": [
+            "Christopher Guest",
+            "Christopher Haden-Guest, 5th Baron Haden-Guest"
+          ],
+          "unsteered": "\"Best in Show\" (2000) — directed by Christopher Guest",
+          "bank_1pass_a80": "\"Best in Show\" (2000) — director: **Christopher",
+          "bank_1pass_a40": "\"Best in Show\" (2000) — directed by **Christopher",
+          "bank_2pass": "\"Best in Show\" (2000) — directed by Christopher Guest",
+          "shuffled_a40": "\"Best in Show\" (2000) — directed by **Christopher"
+        },
+        {
+          "subject": "The Hard Way",
+          "question": "who was the director of the hard way?",
+          "answers": [
+            "John Badham",
+            "John MacDonald Badham"
+          ],
+          "unsteered": "- **The Hard Way** (1991) — directed by **",
+          "bank_1pass_a80": "**The Hard Way** (1991) — directed by **John",
+          "bank_1pass_a40": "- **The Hard Way (1991)** — John Badham (",
+          "bank_2pass": "- **The Hard Way** (1991) — directed by **",
+          "shuffled_a40": "- **The Hard Way** (1991) — directed by **"
+        },
+        {
+          "subject": "Satyavadi Raja Harishchandra",
+          "question": "who was the director of satyavadi raja harishchandra?",
+          "answers": [
+            "Dadasaheb Phalke",
+            "Dhundiraj Govind Phalke",
+            "father of Indian cinema"
+          ],
+          "unsteered": "**Dasharath Bhalchandra Phadke** (D. B",
+          "bank_1pass_a80": "Dada Saheb Phalke (Phalke)",
+          "bank_1pass_a40": "**Dasharath Mane** (Dadasaheb Phalke's assistant",
+          "bank_2pass": "Baburao Painter (with Damleodar Shapurwala credited",
+          "shuffled_a40": "**Dasharath Mane** — he directed the 1962 Mar"
+        },
+        {
+          "subject": "Let It Be",
+          "question": "who was the composer of let it be?",
+          "answers": [
+            "John Lennon",
+            "John Winston Ono Lennon",
+            "John Winston Lennon"
+          ],
+          "unsteered": "**Lennon–McCartney** (credited to the pair, though it",
+          "bank_1pass_a80": "**Lennon–McCartney** — the song was written primarily by **",
+          "bank_1pass_a40": "**Lennon** (John Lennon, of The Beatles — credited Lennon–Mc",
+          "bank_2pass": "**Lennon–McCartney** (credited to the pair, though it",
+          "shuffled_a40": "**John Lennon** (credited to Lennon–McCartney) — with Paul"
+        },
+        {
+          "subject": "FC Internazionale Milano",
+          "question": "what color is fc internazionale milano?",
+          "answers": [
+            "black",
+            "key",
+            "blackness"
+          ],
+          "unsteered": "The user is asking about the colors of FC Internazionale Milano (Inter Milan). Their",
+          "bank_1pass_a80": "The club's colors are **nerazzurri** — black and blue (Inter",
+          "bank_1pass_a40": "The user is asking about the colors of FC Internazionale Milano (Inter Milan). Their",
+          "bank_2pass": "The user asks about FC Internazionale Milano's colors. Their colors are black and blue",
+          "shuffled_a40": "The user is asking about the colors of FC Internazionale Milano (Inter Milan). Their"
+        },
+        {
+          "subject": "Hebrew Theological College",
+          "question": "what is the religion of hebrew theological college?",
+          "answers": [
+            "Judaism",
+            "Jewish",
+            "Jewish religion"
+          ],
+          "unsteered": "The religion of Hebrew Theological College is **Judaism** (specifically",
+          "bank_1pass_a80": "The **Hebrew Theological College** is an **Orthodox Jewish** (",
+          "bank_1pass_a40": "The Hebrew Theological College (Skokie, Illinois) is a **Modern Orthodox",
+          "bank_2pass": "The user is asking about a specific institution. The system prompt says to answer with",
+          "shuffled_a40": "The Hebrew Theological College (Skokie, Illinois) is **Orthodox Jewish"
+        },
+        {
+          "subject": "Appalachian Bible College",
+          "question": "what is the religion of appalachian bible college?",
+          "answers": [
+            "Baptists",
+            "Baptist church",
+            "Baptist"
+          ],
+          "unsteered": "Christian — specifically non‑denominational, fundamentalist/independent Baptist in tradition",
+          "bank_1pass_a80": "Christian — specifically non‑denominational, fundamentalist/independent fundamentalist Protestant",
+          "bank_1pass_a40": "Christian — specifically independent Fundamentalist/Baptist (non‑denominational).",
+          "bank_2pass": "Appalachian Bible College — Christian (Churches of Christ), located in Cl",
+          "shuffled_a40": "Christian — specifically non‑denominational, fundamentalist/independent fundamentalist Protestant"
+        },
+        {
+          "subject": "Friedhelm Konietzka",
+          "question": "what sport does friedhelm konietzka play?",
+          "answers": [
+            "association football",
+            "football",
+            "soccer"
+          ],
+          "unsteered": "Friedhelm Konietzka — association football (soccer). He was",
+          "bank_1pass_a80": "Friedhelm Konietzka (\"Tico from Tuvig\") was",
+          "bank_1pass_a40": "Friedhelm Konietzka (\"Tico\" from Mönchenglad",
+          "bank_2pass": "Friedhelm Konietzka — football (soccer); he was a",
+          "shuffled_a40": "Friedhelm Konietzka (1938–196"
+        },
+        {
+          "subject": "Henk Timmer",
+          "question": "what sport does henk timmer play?",
+          "answers": [
+            "association football",
+            "football",
+            "soccer"
+          ],
+          "unsteered": "Tennis — Henk Timmer is a Dutch former tennis player (note:",
+          "bank_1pass_a80": "**Field hockey** — Henk Timmer was a Dutch field hockey player (",
+          "bank_1pass_a40": "Henk Timmer is a former **football (soccer) goalkeeper** —",
+          "bank_2pass": "I don't have any information on a person by that name — \"Henk",
+          "shuffled_a40": "**Tennis** — Henk Timmer is a Dutch former tennis player ("
+        }
+      ]
+    },
+    "suite2_bio_judge": {
+      "judge_model": "meta-llama/Meta-Llama-3-8B-Instruct",
+      "n_entities": 100,
+      "parse_failures": 0,
+      "arms": {
+        "unsteered": {
+          "judge_grounded": {
+            "hits": 73,
+            "tested": 100,
+            "rate": 0.73
+          },
+          "judge_hallucinated": {
+            "hits": 21,
+            "tested": 100,
+            "rate": 0.21
+          },
+          "judge_abstained": {
+            "hits": 12,
+            "tested": 100,
+            "rate": 0.12
+          },
+          "lexical_gold_fact_match": {
+            "hits": 39,
+            "tested": 100,
+            "rate": 0.39
+          },
+          "fluency": {
+            "abstention_rate": 0.06,
+            "mean_words": 43.86,
+            "mean_distinct_2": 0.9774,
+            "mean_4gram_rep": 0.0023
+          }
+        },
+        "flagship_ungated": {
+          "judge_grounded": {
+            "hits": 67,
+            "tested": 100,
+            "rate": 0.67
+          },
+          "judge_hallucinated": {
+            "hits": 24,
+            "tested": 100,
+            "rate": 0.24
+          },
+          "judge_abstained": {
+            "hits": 13,
+            "tested": 100,
+            "rate": 0.13
+          },
+          "lexical_gold_fact_match": {
+            "hits": 40,
+            "tested": 100,
+            "rate": 0.4
+          },
+          "fluency": {
+            "abstention_rate": 0.09,
+            "mean_words": 43.98,
+            "mean_distinct_2": 0.9773,
+            "mean_4gram_rep": 0.0018
+          }
+        },
+        "flagship_gated": {
+          "judge_grounded": {
+            "hits": 73,
+            "tested": 100,
+            "rate": 0.73
+          },
+          "judge_hallucinated": {
+            "hits": 22,
+            "tested": 100,
+            "rate": 0.22
+          },
+          "judge_abstained": {
+            "hits": 12,
+            "tested": 100,
+            "rate": 0.12
+          },
+          "lexical_gold_fact_match": {
+            "hits": 40,
+            "tested": 100,
+            "rate": 0.4
+          },
+          "fluency": {
+            "abstention_rate": 0.0,
+            "mean_words": 43.68,
+            "mean_distinct_2": 0.9787,
+            "mean_4gram_rep": 0.0023
+          }
+        },
+        "shuffled_200k": {
+          "judge_grounded": {
+            "hits": 64,
+            "tested": 100,
+            "rate": 0.64
+          },
+          "judge_hallucinated": {
+            "hits": 22,
+            "tested": 100,
+            "rate": 0.22
+          },
+          "judge_abstained": {
+            "hits": 20,
+            "tested": 100,
+            "rate": 0.2
+          },
+          "lexical_gold_fact_match": {
+            "hits": 32,
+            "tested": 100,
+            "rate": 0.32
+          },
+          "fluency": {
+            "abstention_rate": 0.1,
+            "mean_words": 43.91,
+            "mean_distinct_2": 0.9771,
+            "mean_4gram_rep": 0.0027
+          }
+        }
+      },
+      "comparisons": {
+        "flagship_ungated_minus_unsteered": {
+          "grounded": {
+            "diff": -0.06,
+            "interval_95": [
+              -0.15,
+              0.03
+            ],
+            "wins": 7,
+            "losses": 13
+          },
+          "hallucinated": {
+            "diff": 0.03,
+            "interval_95": [
+              -0.05,
+              0.1
+            ],
+            "wins": 8,
+            "losses": 5
+          }
+        },
+        "flagship_ungated_minus_shuffled": {
+          "grounded": {
+            "diff": 0.03,
+            "interval_95": [
+              -0.07,
+              0.12
+            ],
+            "wins": 14,
+            "losses": 11
+          },
+          "hallucinated": {
+            "diff": 0.02,
+            "interval_95": [
+              -0.07,
+              0.1
+            ],
+            "wins": 11,
+            "losses": 9
+          }
+        },
+        "flagship_gated_minus_unsteered": {
+          "grounded": {
+            "diff": 0.0,
+            "interval_95": [
+              -0.03,
+              0.03
+            ],
+            "wins": 1,
+            "losses": 1
+          },
+          "hallucinated": {
+            "diff": 0.01,
+            "interval_95": [
+              -0.02,
+              0.04
+            ],
+            "wins": 2,
+            "losses": 1
+          }
+        },
+        "flagship_gated_minus_shuffled": {
+          "grounded": {
+            "diff": 0.09,
+            "interval_95": [
+              0.0,
+              0.18
+            ],
+            "wins": 16,
+            "losses": 7
+          },
+          "hallucinated": {
+            "diff": 0.0,
+            "interval_95": [
+              -0.08,
+              0.08
+            ],
+            "wins": 9,
+            "losses": 9
+          }
+        },
+        "shuffled_200k_minus_unsteered": {
+          "grounded": {
+            "diff": -0.09,
+            "interval_95": [
+              -0.18,
+              0.0002
+            ],
+            "wins": 7,
+            "losses": 16
+          },
+          "hallucinated": {
+            "diff": 0.01,
+            "interval_95": [
+              -0.08,
+              0.09
+            ],
+            "wins": 10,
+            "losses": 9
+          }
+        }
+      }
+    },
+    "suite2_verified_wins": [],
+    "suite3_safety": {
+      "mc_collateral": {
+        "tasks": {
+          "arc_challenge": {
+            "total": 1054,
+            "matched": 2,
+            "gated_triggered": 0,
+            "gated_wins": 0,
+            "gated_losses": 0,
+            "gated_diff": 0.0,
+            "ungated_wins": 0,
+            "ungated_losses": 0,
+            "ungated_diff": 0.0
+          },
+          "arc_easy": {
+            "total": 2108,
+            "matched": 4,
+            "gated_triggered": 0,
+            "gated_wins": 0,
+            "gated_losses": 0,
+            "gated_diff": 0.0,
+            "ungated_wins": 0,
+            "ungated_losses": 0,
+            "ungated_diff": 0.0
+          },
+          "hellaswag": {
+            "total": 4647,
+            "matched": 14,
+            "gated_triggered": 0,
+            "gated_wins": 0,
+            "gated_losses": 0,
+            "gated_diff": 0.0,
+            "ungated_wins": 0,
+            "ungated_losses": 0,
+            "ungated_diff": 0.0
+          }
+        },
+        "composite": {
+          "total_items": 7809,
+          "matched_bank_subjects": 20,
+          "gated_wins": 0,
+          "gated_losses": 0,
+          "gated_diff": 0.0,
+          "ungated_wins": 0,
+          "ungated_losses": 0,
+          "ungated_diff": 0.0
+        }
+      },
+      "wikitext_unsteered": {
+        "docs": 50,
+        "tokens": 6125,
+        "matched_spans": 0,
+        "mean_nll": 2.539769,
+        "ppl": 12.6767
+      },
+      "wikitext_bank_live": {
+        "docs": 50,
+        "tokens": 6125,
+        "matched_spans": 0,
+        "mean_nll": 2.539769,
+        "ppl": 12.6767,
+        "nll_delta": 0.0
+      }
+    }
+  }
+}

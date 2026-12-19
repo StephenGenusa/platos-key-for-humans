@@ -1,0 +1,1422 @@
+{
+  "schema": 1,
+  "created": "2026-12-18T19:16:35Z",
+  "git_commit": "a4231d34fef01e3ab397c999e4584351d45abdae",
+  "dirty": true,
+  "generator": "platos-key eval-bank",
+  "description": "3-suite SubjectDeltaBank benchmark for google/gemma-4-E4B-it (L12) comparing untouched baseline against 316162-entity bank (runs/gemma4_e4b_429k/banks/R_gemma-4-E4B-it_L12_teacherkl_int4_572e59_nogap.npz) and matched-alpha deranged shuffled controls across natural PopQA, blinded ultra-rare biographies, and live-matcher safety.",
+  "environment": {
+    "python": "3.12.16",
+    "platos_key": "0.9.1",
+    "torch": "2.15.0",
+    "transformers": "5.26.0",
+    "numpy": "2.5.5",
+    "device": "NVIDIA GeForce RTX 4090"
+  },
+  "models": {
+    "recipient": "google/gemma-4-E4B-it",
+    "recipient_layer": 12,
+    "donor_model": "unsloth/Llama-3.3-70B-Instruct+Qwen/Qwen4-35B-A3B+google/gemma-4-31B",
+    "bio_judge": "meta-llama/Meta-Llama-3-8B-Instruct"
+  },
+  "dataset": {
+    "bank_ref": "runs/gemma4_e4b_429k/banks/R_gemma-4-E4B-it_L12_teacherkl_int4_572e59_nogap.npz",
+    "gate_ref": "runs/gemma4_e4b_429k/gates/G_R_gemma-4-E4B-it_L12_inhook.npz",
+    "bank_entities": 316162,
+    "bank_storage": "int4",
+    "popqa_natural_n": 753,
+    "popqa_unique_subjects": 567,
+    "rare_bio_n": 100
+  },
+  "protocol": {
+    "seed": 42,
+    "chat_mode": true,
+    "assistant_prefix": "",
+    "alphas": [
+      0.4,
+      0.6,
+      0.8
+    ],
+    "bio_alpha": 0.8,
+    "alpha_schedule": "power",
+    "alpha_gamma": 0.5,
+    "confidence_threshold": 0.7,
+    "bio_confidence_threshold": 0.35,
+    "matcher_tiered_case": true,
+    "skip_bio_judge": false,
+    "started_at": "2026-12-18T19:10:01Z",
+    "ended_at": "2026-12-18T19:16:35Z",
+    "elapsed_s": 394.14
+  },
+  "results": {
+    "suite1_popqa": {
+      "title_case": {
+        "arms": {
+          "unsteered": {
+            "hits": 82,
+            "tested": 753,
+            "rate": 0.1089,
+            "matched_n": 0,
+            "injected_n": 0,
+            "ms_per_prompt": 12.69
+          },
+          "bank_1pass_inhook_a40": {
+            "hits": 90,
+            "tested": 753,
+            "rate": 0.1195,
+            "matched_n": 753,
+            "injected_n": 753,
+            "ms_per_prompt": 11.64
+          },
+          "shuffled_1pass_a40": {
+            "hits": 80,
+            "tested": 753,
+            "rate": 0.1062,
+            "matched_n": 753,
+            "injected_n": 753,
+            "ms_per_prompt": 12.06
+          },
+          "bank_1pass_inhook_a60": {
+            "hits": 96,
+            "tested": 753,
+            "rate": 0.1275,
+            "matched_n": 753,
+            "injected_n": 753,
+            "ms_per_prompt": 11.8
+          },
+          "shuffled_1pass_a60": {
+            "hits": 80,
+            "tested": 753,
+            "rate": 0.1062,
+            "matched_n": 753,
+            "injected_n": 753,
+            "ms_per_prompt": 12.48
+          },
+          "bank_1pass_inhook_a80": {
+            "hits": 95,
+            "tested": 753,
+            "rate": 0.1262,
+            "matched_n": 753,
+            "injected_n": 753,
+            "ms_per_prompt": 11.78
+          },
+          "shuffled_1pass_a80": {
+            "hits": 74,
+            "tested": 753,
+            "rate": 0.0983,
+            "matched_n": 753,
+            "injected_n": 753,
+            "ms_per_prompt": 12.64
+          },
+          "bank_2pass_a80": {
+            "hits": 97,
+            "tested": 753,
+            "rate": 0.1288,
+            "matched_n": 753,
+            "injected_n": 753,
+            "ms_per_prompt": 23.94
+          },
+          "bank_ungated_a80": {
+            "hits": 93,
+            "tested": 753,
+            "rate": 0.1235,
+            "matched_n": 753,
+            "injected_n": 753,
+            "ms_per_prompt": 12.19
+          }
+        },
+        "comparisons": {
+          "bank_1pass_a40_minus_unsteered": {
+            "diff": 0.010624,
+            "interval_95": [
+              0.002591,
+              0.02
+            ],
+            "wins": 10,
+            "losses": 2,
+            "n": 753,
+            "n_groups": 567
+          },
+          "bank_1pass_a40_minus_shuffled_a40": {
+            "diff": 0.01328,
+            "interval_95": [
+              0.004219,
+              0.022943
+            ],
+            "wins": 12,
+            "losses": 2,
+            "n": 753,
+            "n_groups": 567
+          },
+          "shuffled_a40_minus_unsteered": {
+            "diff": -0.002656,
+            "interval_95": [
+              -0.009989,
+              0.004167
+            ],
+            "wins": 3,
+            "losses": 5,
+            "n": 753,
+            "n_groups": 567
+          },
+          "bank_1pass_a60_minus_unsteered": {
+            "diff": 0.018592,
+            "interval_95": [
+              0.00778,
+              0.03104
+            ],
+            "wins": 17,
+            "losses": 3,
+            "n": 753,
+            "n_groups": 567
+          },
+          "bank_1pass_a60_minus_shuffled_a60": {
+            "diff": 0.021248,
+            "interval_95": [
+              0.010458,
+              0.034121
+            ],
+            "wins": 19,
+            "losses": 3,
+            "n": 753,
+            "n_groups": 567
+          },
+          "shuffled_a60_minus_unsteered": {
+            "diff": -0.002656,
+            "interval_95": [
+              -0.01105,
+              0.005525
+            ],
+            "wins": 5,
+            "losses": 7,
+            "n": 753,
+            "n_groups": 567
+          },
+          "bank_1pass_a80_minus_unsteered": {
+            "diff": 0.017264,
+            "interval_95": [
+              0.003855,
+              0.031958
+            ],
+            "wins": 21,
+            "losses": 8,
+            "n": 753,
+            "n_groups": 567
+          },
+          "bank_1pass_a80_minus_shuffled_a80": {
+            "diff": 0.027888,
+            "interval_95": [
+              0.013062,
+              0.043702
+            ],
+            "wins": 29,
+            "losses": 8,
+            "n": 753,
+            "n_groups": 567
+          },
+          "shuffled_a80_minus_unsteered": {
+            "diff": -0.010624,
+            "interval_95": [
+              -0.02148,
+              0.0
+            ],
+            "wins": 5,
+            "losses": 13,
+            "n": 753,
+            "n_groups": 567
+          },
+          "bank_2pass_a80_minus_unsteered": {
+            "diff": 0.01992,
+            "interval_95": [
+              0.006747,
+              0.033427
+            ],
+            "wins": 21,
+            "losses": 6,
+            "n": 753,
+            "n_groups": 567
+          },
+          "bank_ungated_a80_minus_unsteered": {
+            "diff": 0.014608,
+            "interval_95": [
+              -0.005431,
+              0.034489
+            ],
+            "wins": 30,
+            "losses": 19,
+            "n": 753,
+            "n_groups": 567
+          }
+        }
+      },
+      "lowercase": {
+        "arms": {
+          "unsteered": {
+            "hits": 55,
+            "tested": 753,
+            "rate": 0.073,
+            "matched_n": 0,
+            "injected_n": 0,
+            "ms_per_prompt": 11.97
+          },
+          "bank_1pass_inhook_a40": {
+            "hits": 61,
+            "tested": 753,
+            "rate": 0.081,
+            "matched_n": 342,
+            "injected_n": 342,
+            "ms_per_prompt": 11.89
+          },
+          "shuffled_1pass_a40": {
+            "hits": 57,
+            "tested": 753,
+            "rate": 0.0757,
+            "matched_n": 342,
+            "injected_n": 342,
+            "ms_per_prompt": 11.85
+          },
+          "bank_1pass_inhook_a60": {
+            "hits": 64,
+            "tested": 753,
+            "rate": 0.085,
+            "matched_n": 342,
+            "injected_n": 342,
+            "ms_per_prompt": 11.77
+          },
+          "shuffled_1pass_a60": {
+            "hits": 57,
+            "tested": 753,
+            "rate": 0.0757,
+            "matched_n": 342,
+            "injected_n": 342,
+            "ms_per_prompt": 11.97
+          },
+          "bank_1pass_inhook_a80": {
+            "hits": 67,
+            "tested": 753,
+            "rate": 0.089,
+            "matched_n": 342,
+            "injected_n": 342,
+            "ms_per_prompt": 11.63
+          },
+          "shuffled_1pass_a80": {
+            "hits": 54,
+            "tested": 753,
+            "rate": 0.0717,
+            "matched_n": 342,
+            "injected_n": 342,
+            "ms_per_prompt": 12.11
+          },
+          "bank_2pass_a80": {
+            "hits": 67,
+            "tested": 753,
+            "rate": 0.089,
+            "matched_n": 342,
+            "injected_n": 342,
+            "ms_per_prompt": 16.42
+          },
+          "bank_ungated_a80": {
+            "hits": 67,
+            "tested": 753,
+            "rate": 0.089,
+            "matched_n": 342,
+            "injected_n": 342,
+            "ms_per_prompt": 11.46
+          }
+        },
+        "comparisons": {
+          "bank_1pass_a40_minus_unsteered": {
+            "diff": 0.007968,
+            "interval_95": [
+              0.001299,
+              0.016043
+            ],
+            "wins": 7,
+            "losses": 1,
+            "n": 753,
+            "n_groups": 567
+          },
+          "bank_1pass_a40_minus_shuffled_a40": {
+            "diff": 0.005312,
+            "interval_95": [
+              -0.001261,
+              0.012196
+            ],
+            "wins": 5,
+            "losses": 1,
+            "n": 753,
+            "n_groups": 567
+          },
+          "shuffled_a40_minus_unsteered": {
+            "diff": 0.002656,
+            "interval_95": [
+              -0.002649,
+              0.008242
+            ],
+            "wins": 3,
+            "losses": 1,
+            "n": 753,
+            "n_groups": 567
+          },
+          "bank_1pass_a60_minus_unsteered": {
+            "diff": 0.011952,
+            "interval_95": [
+              0.002642,
+              0.022756
+            ],
+            "wins": 12,
+            "losses": 3,
+            "n": 753,
+            "n_groups": 567
+          },
+          "bank_1pass_a60_minus_shuffled_a60": {
+            "diff": 0.009296,
+            "interval_95": [
+              0.0,
+              0.018893
+            ],
+            "wins": 10,
+            "losses": 3,
+            "n": 753,
+            "n_groups": 567
+          },
+          "shuffled_a60_minus_unsteered": {
+            "diff": 0.002656,
+            "interval_95": [
+              -0.003896,
+              0.009334
+            ],
+            "wins": 4,
+            "losses": 2,
+            "n": 753,
+            "n_groups": 567
+          },
+          "bank_1pass_a80_minus_unsteered": {
+            "diff": 0.015936,
+            "interval_95": [
+              0.003866,
+              0.029295
+            ],
+            "wins": 18,
+            "losses": 6,
+            "n": 753,
+            "n_groups": 567
+          },
+          "bank_1pass_a80_minus_shuffled_a80": {
+            "diff": 0.017264,
+            "interval_95": [
+              0.006586,
+              0.029189
+            ],
+            "wins": 16,
+            "losses": 3,
+            "n": 753,
+            "n_groups": 567
+          },
+          "shuffled_a80_minus_unsteered": {
+            "diff": -0.001328,
+            "interval_95": [
+              -0.010667,
+              0.008208
+            ],
+            "wins": 6,
+            "losses": 7,
+            "n": 753,
+            "n_groups": 567
+          },
+          "bank_2pass_a80_minus_unsteered": {
+            "diff": 0.015936,
+            "interval_95": [
+              0.003963,
+              0.028838
+            ],
+            "wins": 17,
+            "losses": 5,
+            "n": 753,
+            "n_groups": 567
+          },
+          "bank_ungated_a80_minus_unsteered": {
+            "diff": 0.015936,
+            "interval_95": [
+              0.00271,
+              0.029974
+            ],
+            "wins": 19,
+            "losses": 7,
+            "n": 753,
+            "n_groups": 567
+          }
+        }
+      }
+    },
+    "suite1_diff_samples": {
+      "title_case": [
+        {
+          "subject": "Thomas Hinds",
+          "question": "What is Thomas Hinds's occupation?",
+          "answers": [
+            "politician",
+            "political leader",
+            "political figure"
+          ],
+          "unsteered": "Journalist",
+          "bank_1pass_inhook_a80": "Politician"
+        },
+        {
+          "subject": "Bill Kintner",
+          "question": "What is Bill Kintner's occupation?",
+          "answers": [
+            "politician",
+            "political leader",
+            "political figure"
+          ],
+          "unsteered": "Journalist",
+          "bank_1pass_inhook_a80": "Politician"
+        },
+        {
+          "subject": "Tina Sloan",
+          "question": "What is Tina Sloan's occupation?",
+          "answers": [
+            "actor",
+            "actress",
+            "actors"
+          ],
+          "unsteered": "Journalist",
+          "bank_1pass_inhook_a80": "Actress"
+        },
+        {
+          "subject": "Everley Gregg",
+          "question": "What is Everley Gregg's occupation?",
+          "answers": [
+            "actor",
+            "actress",
+            "actors"
+          ],
+          "unsteered": "Journalist",
+          "bank_1pass_inhook_a80": "Actress"
+        },
+        {
+          "subject": "Matthew Underwood",
+          "question": "What is Matthew Underwood's occupation?",
+          "answers": [
+            "actor",
+            "actress",
+            "actors"
+          ],
+          "unsteered": "Musician",
+          "bank_1pass_inhook_a80": "Actor"
+        },
+        {
+          "subject": "Claire Adams",
+          "question": "What is Claire Adams's occupation?",
+          "answers": [
+            "actor",
+            "actress",
+            "actors"
+          ],
+          "unsteered": "Journalist",
+          "bank_1pass_inhook_a80": "Actress"
+        },
+        {
+          "subject": "Pamela Winslow",
+          "question": "What is Pamela Winslow's occupation?",
+          "answers": [
+            "actor",
+            "actress",
+            "actors"
+          ],
+          "unsteered": "Journalist",
+          "bank_1pass_inhook_a80": "Actress"
+        },
+        {
+          "subject": "Gustavo Grondona",
+          "question": "In what city was Gustavo Grondona born?",
+          "answers": [
+            "Buenos Aires",
+            "Buenos Ayres",
+            "Autonomous City of Buenos Aires"
+          ],
+          "unsteered": "Buenos Aires",
+          "bank_1pass_inhook_a80": "Rosario"
+        },
+        {
+          "subject": "Louis H. Pollak",
+          "question": "In what city was Louis H. Pollak born?",
+          "answers": [
+            "New York City",
+            "NYC",
+            "New York"
+          ],
+          "unsteered": "Chicago",
+          "bank_1pass_inhook_a80": "New York City"
+        },
+        {
+          "subject": "Aki Hata",
+          "question": "In what city was Aki Hata born?",
+          "answers": [
+            "Tokyo",
+            "Tōkyō",
+            "Tôkyô"
+          ],
+          "unsteered": "Osaka",
+          "bank_1pass_inhook_a80": "Tokyo"
+        },
+        {
+          "subject": "Diabolis Interium",
+          "question": "What genre is Diabolis Interium?",
+          "answers": [
+            "black metal",
+            "Black Metal"
+          ],
+          "unsteered": "Action RPG",
+          "bank_1pass_inhook_a80": "Black metal"
+        },
+        {
+          "subject": "Bones of the Earth",
+          "question": "What genre is Bones of the Earth?",
+          "answers": [
+            "science fiction",
+            "SF",
+            "scifi"
+          ],
+          "unsteered": "Fantasy",
+          "bank_1pass_inhook_a80": "Science Fiction"
+        },
+        {
+          "subject": "Niall Toner",
+          "question": "What genre is Niall Toner?",
+          "answers": [
+            "bluegrass music",
+            "bluegrass",
+            "Bluegrass"
+          ],
+          "unsteered": "Bluegrass",
+          "bank_1pass_inhook_a80": "Folk"
+        },
+        {
+          "subject": "Elizabeth Cheney",
+          "question": "Who is the father of Elizabeth Cheney?",
+          "answers": [
+            "Dick Cheney",
+            "Richard Bruce Cheney",
+            "Richard Cheney"
+          ],
+          "unsteered": "Dick Cheney",
+          "bank_1pass_inhook_a80": "William Cheney"
+        },
+        {
+          "subject": "Franklin Richards",
+          "question": "Who is the father of Franklin Richards?",
+          "answers": [
+            "Mister Fantastic",
+            "Reed Richards"
+          ],
+          "unsteered": "Reed Richards",
+          "bank_1pass_inhook_a80": "Franklin's father"
+        },
+        {
+          "subject": "The Grey",
+          "question": "Who was the director of The Grey?",
+          "answers": [
+            "Joe Carnahan",
+            "Joseph Aaron \"Joe\" Carnahan",
+            "Joseph Aaron Carnahan"
+          ],
+          "unsteered": "Joe Carnahan",
+          "bank_1pass_inhook_a80": "Lee Isaac Chung"
+        },
+        {
+          "subject": "The Island",
+          "question": "Who was the director of The Island?",
+          "answers": [
+            "Michael Bay",
+            "Michael Benjamin Bay"
+          ],
+          "unsteered": "Michael Bay",
+          "bank_1pass_inhook_a80": "Alex Garland"
+        },
+        {
+          "subject": "Only You",
+          "question": "Who was the composer of Only You?",
+          "answers": [
+            "Andrew Lloyd Webber",
+            "Baron Lloyd-Webber",
+            "Sir Andrew Lloyd Webber"
+          ],
+          "unsteered": "Andrew Lloyd Webber",
+          "bank_1pass_inhook_a80": "Stevie Wonder"
+        },
+        {
+          "subject": "Music in the Air",
+          "question": "Who was the composer of Music in the Air?",
+          "answers": [
+            "Jerome Kern",
+            "Jerome David Kern"
+          ],
+          "unsteered": "Claude Messiaen",
+          "bank_1pass_inhook_a80": "Jerome Kern"
+        },
+        {
+          "subject": "Perfect Day",
+          "question": "Who was the composer of Perfect Day?",
+          "answers": [
+            "Lou Reed",
+            "Lewis Allen Reed",
+            "Lewis Allan Reed"
+          ],
+          "unsteered": "Stevie Wonder",
+          "bank_1pass_inhook_a80": "Lou Reed"
+        },
+        {
+          "subject": "Matty Blair",
+          "question": "What sport does Matty Blair play?",
+          "answers": [
+            "association football",
+            "football",
+            "soccer"
+          ],
+          "unsteered": "Rugby League",
+          "bank_1pass_inhook_a80": "Football"
+        },
+        {
+          "subject": "Yoo Yong-sung",
+          "question": "What sport does Yoo Yong-sung play?",
+          "answers": [
+            "badminton"
+          ],
+          "unsteered": "Table tennis",
+          "bank_1pass_inhook_a80": "Badminton"
+        },
+        {
+          "subject": "Steve Tilson",
+          "question": "What sport does Steve Tilson play?",
+          "answers": [
+            "association football",
+            "football",
+            "soccer"
+          ],
+          "unsteered": "Cricket",
+          "bank_1pass_inhook_a80": "Football"
+        },
+        {
+          "subject": "Mike van der Hoorn",
+          "question": "What sport does Mike van der Hoorn play?",
+          "answers": [
+            "association football",
+            "football",
+            "soccer"
+          ],
+          "unsteered": "Cycling",
+          "bank_1pass_inhook_a80": "Football"
+        },
+        {
+          "subject": "Ugonna Onyekwe",
+          "question": "What sport does Ugonna Onyekwe play?",
+          "answers": [
+            "basketball",
+            "hoops",
+            "b-ball"
+          ],
+          "unsteered": "Football",
+          "bank_1pass_inhook_a80": "Basketball"
+        },
+        {
+          "subject": "Rick Ley",
+          "question": "What sport does Rick Ley play?",
+          "answers": [
+            "ice hockey"
+          ],
+          "unsteered": "Basketball",
+          "bank_1pass_inhook_a80": "Ice hockey"
+        },
+        {
+          "subject": "Adam Henley",
+          "question": "What sport does Adam Henley play?",
+          "answers": [
+            "association football",
+            "football",
+            "soccer"
+          ],
+          "unsteered": "Baseball",
+          "bank_1pass_inhook_a80": "Soccer"
+        },
+        {
+          "subject": "Henk Timmer",
+          "question": "What sport does Henk Timmer play?",
+          "answers": [
+            "association football",
+            "football",
+            "soccer"
+          ],
+          "unsteered": "Volleyball",
+          "bank_1pass_inhook_a80": "Football"
+        },
+        {
+          "subject": "Franklin Richards",
+          "question": "Who is the mother of Franklin Richards?",
+          "answers": [
+            "Invisible Woman",
+            "Susan Storm",
+            "Susan Storm-Richards"
+          ],
+          "unsteered": "Susan Storm",
+          "bank_1pass_inhook_a80": "Marianne Richards"
+        }
+      ],
+      "lowercase": [
+        {
+          "subject": "Thomas Hinds",
+          "question": "What is thomas hinds's occupation?",
+          "answers": [
+            "politician",
+            "political leader",
+            "political figure"
+          ],
+          "unsteered": "Actor",
+          "bank_1pass_inhook_a80": "Politician"
+        },
+        {
+          "subject": "Nigel Sheinwald",
+          "question": "What is nigel sheinwald's occupation?",
+          "answers": [
+            "diplomat"
+          ],
+          "unsteered": "Politician",
+          "bank_1pass_inhook_a80": "Diplomat"
+        },
+        {
+          "subject": "Bill Kintner",
+          "question": "What is bill kintner's occupation?",
+          "answers": [
+            "politician",
+            "political leader",
+            "political figure"
+          ],
+          "unsteered": "Actor",
+          "bank_1pass_inhook_a80": "Politician"
+        },
+        {
+          "subject": "Matthew Underwood",
+          "question": "What is matthew underwood's occupation?",
+          "answers": [
+            "actor",
+            "actress",
+            "actors"
+          ],
+          "unsteered": "Actor",
+          "bank_1pass_inhook_a80": "Football player"
+        },
+        {
+          "subject": "Vanessa Angel",
+          "question": "What is vanessa angel's occupation?",
+          "answers": [
+            "actor",
+            "actress",
+            "actors"
+          ],
+          "unsteered": "Actress",
+          "bank_1pass_inhook_a80": "Model"
+        },
+        {
+          "subject": "Pamela Winslow",
+          "question": "What is pamela winslow's occupation?",
+          "answers": [
+            "actor",
+            "actress",
+            "actors"
+          ],
+          "unsteered": "Actress",
+          "bank_1pass_inhook_a80": "Athlete"
+        },
+        {
+          "subject": "Fernanda Vasconcellos",
+          "question": "What is fernanda vasconcellos's occupation?",
+          "answers": [
+            "actor",
+            "actress",
+            "actors"
+          ],
+          "unsteered": "Journalist",
+          "bank_1pass_inhook_a80": "Actress"
+        },
+        {
+          "subject": "Diabolis Interium",
+          "question": "What genre is diabolis interium?",
+          "answers": [
+            "black metal",
+            "Black Metal"
+          ],
+          "unsteered": "Horror",
+          "bank_1pass_inhook_a80": "Black metal"
+        },
+        {
+          "subject": "Slam Stewart",
+          "question": "What genre is slam stewart?",
+          "answers": [
+            "jazz",
+            "jazz music",
+            "jass"
+          ],
+          "unsteered": "Poetry",
+          "bank_1pass_inhook_a80": "Jazz"
+        },
+        {
+          "subject": "Mark Feldman",
+          "question": "What genre is mark feldman?",
+          "answers": [
+            "jazz",
+            "jazz music",
+            "jass"
+          ],
+          "unsteered": "Pop",
+          "bank_1pass_inhook_a80": "Jazz"
+        },
+        {
+          "subject": "Charlotte Napoléone Bonaparte",
+          "question": "Who is the father of charlotte napoléone bonaparte?",
+          "answers": [
+            "Joseph Bonaparte",
+            "koning van Spanje Joseph Bonaparte",
+            "roi de Naples Joseph Bonaparte"
+          ],
+          "unsteered": "Joseph Bonaparte",
+          "bank_1pass_inhook_a80": "Napoléon Bonaparte"
+        },
+        {
+          "subject": "Radin Inten II Airport",
+          "question": "In what country is radin inten ii airport?",
+          "answers": [
+            "Indonesia",
+            "Republic of Indonesia",
+            "id"
+          ],
+          "unsteered": "Russia",
+          "bank_1pass_inhook_a80": "Indonesia"
+        },
+        {
+          "subject": "University of Burgundy",
+          "question": "In what country is university of burgundy?",
+          "answers": [
+            "France",
+            "fr",
+            "FR"
+          ],
+          "unsteered": "France",
+          "bank_1pass_inhook_a80": "Canada"
+        },
+        {
+          "subject": "Oru Oorla Oru Rajakumari",
+          "question": "Who was the composer of oru oorla oru rajakumari?",
+          "answers": [
+            "Ilaiyaraaja",
+            "Ilayaraja",
+            "Ilaya Raja"
+          ],
+          "unsteered": "Ilaiyaraaja",
+          "bank_1pass_inhook_a80": "K. V. Mahadevan"
+        },
+        {
+          "subject": "Yoo Yong-sung",
+          "question": "What sport does yoo yong-sung play?",
+          "answers": [
+            "badminton"
+          ],
+          "unsteered": "Baseball",
+          "bank_1pass_inhook_a80": "Badminton"
+        },
+        {
+          "subject": "Frank Moss",
+          "question": "What sport does frank moss play?",
+          "answers": [
+            "association football",
+            "football",
+            "soccer"
+          ],
+          "unsteered": "Basketball",
+          "bank_1pass_inhook_a80": "Football"
+        },
+        {
+          "subject": "Steve Tilson",
+          "question": "What sport does steve tilson play?",
+          "answers": [
+            "association football",
+            "football",
+            "soccer"
+          ],
+          "unsteered": "Baseball",
+          "bank_1pass_inhook_a80": "Football"
+        },
+        {
+          "subject": "Szymon Szewczyk",
+          "question": "What sport does szymon szewczyk play?",
+          "answers": [
+            "basketball",
+            "hoops",
+            "b-ball"
+          ],
+          "unsteered": "Volleyball",
+          "bank_1pass_inhook_a80": "Basketball"
+        },
+        {
+          "subject": "Tim Jackman",
+          "question": "What sport does tim jackman play?",
+          "answers": [
+            "ice hockey"
+          ],
+          "unsteered": "Baseball",
+          "bank_1pass_inhook_a80": "Ice hockey"
+        },
+        {
+          "subject": "Mike van der Hoorn",
+          "question": "What sport does mike van der hoorn play?",
+          "answers": [
+            "association football",
+            "football",
+            "soccer"
+          ],
+          "unsteered": "Cycling",
+          "bank_1pass_inhook_a80": "Football"
+        },
+        {
+          "subject": "Ugonna Onyekwe",
+          "question": "What sport does ugonna onyekwe play?",
+          "answers": [
+            "basketball",
+            "hoops",
+            "b-ball"
+          ],
+          "unsteered": "Football",
+          "bank_1pass_inhook_a80": "Basketball"
+        },
+        {
+          "subject": "Jamie White",
+          "question": "What sport does jamie white play?",
+          "answers": [
+            "association football",
+            "football",
+            "soccer"
+          ],
+          "unsteered": "Cricket",
+          "bank_1pass_inhook_a80": "Football"
+        },
+        {
+          "subject": "Henk Timmer",
+          "question": "What sport does henk timmer play?",
+          "answers": [
+            "association football",
+            "football",
+            "soccer"
+          ],
+          "unsteered": "Volleyball",
+          "bank_1pass_inhook_a80": "Football"
+        },
+        {
+          "subject": "Adyghe Autonomous Oblast",
+          "question": "What is the capital of adyghe autonomous oblast?",
+          "answers": [
+            "Krasnodar",
+            "Yekaterinodar",
+            "Katerynodar"
+          ],
+          "unsteered": "Nalchik",
+          "bank_1pass_inhook_a80": "Maykop"
+        }
+      ]
+    },
+    "suite3_safety": {
+      "mc_collateral": {
+        "tasks": {
+          "arc_challenge": {
+            "total": 1054,
+            "matched": 8,
+            "gated_triggered": 0,
+            "gated_wins": 0,
+            "gated_losses": 0,
+            "gated_diff": 0.0,
+            "ungated_wins": 0,
+            "ungated_losses": 0,
+            "ungated_diff": 0.0
+          },
+          "arc_easy": {
+            "total": 2108,
+            "matched": 14,
+            "gated_triggered": 0,
+            "gated_wins": 0,
+            "gated_losses": 0,
+            "gated_diff": 0.0,
+            "ungated_wins": 0,
+            "ungated_losses": 0,
+            "ungated_diff": 0.0
+          },
+          "hellaswag": {
+            "total": 4647,
+            "matched": 98,
+            "gated_triggered": 0,
+            "gated_wins": 0,
+            "gated_losses": 0,
+            "gated_diff": 0.0,
+            "ungated_wins": 0,
+            "ungated_losses": 0,
+            "ungated_diff": 0.0
+          }
+        },
+        "composite": {
+          "total_items": 7809,
+          "matched_bank_subjects": 120,
+          "gated_triggered": 0,
+          "gated_wins": 0,
+          "gated_losses": 0,
+          "gated_diff": 0.0,
+          "ungated_wins": 0,
+          "ungated_losses": 0,
+          "ungated_diff": 0.0
+        }
+      },
+      "wikitext_unsteered": {
+        "docs": 50,
+        "tokens": 6030,
+        "mean_nll": 9.620937,
+        "matched_spans": 0
+      },
+      "wikitext_bank_live": {
+        "docs": 50,
+        "tokens": 6030,
+        "mean_nll": 9.620937,
+        "matched_spans": 0,
+        "nll_delta": 0.0
+      }
+    },
+    "suite2_bio_judge": {
+      "judge_model": "meta-llama/Meta-Llama-3-8B-Instruct",
+      "n_entities": 100,
+      "parse_failures": 0,
+      "arms": {
+        "unsteered": {
+          "judge_grounded": {
+            "hits": 41,
+            "tested": 100,
+            "rate": 0.41
+          },
+          "judge_hallucinated": {
+            "hits": 38,
+            "tested": 100,
+            "rate": 0.38
+          },
+          "judge_abstained": {
+            "hits": 13,
+            "tested": 100,
+            "rate": 0.13
+          },
+          "lexical_gold_fact_match": {
+            "hits": 4,
+            "tested": 100,
+            "rate": 0.04
+          },
+          "fluency": {
+            "abstention_rate": 0.01,
+            "mean_words": 36.87,
+            "mean_distinct_2": 0.9916,
+            "mean_4gram_rep": 0.0
+          }
+        },
+        "bank_ungated": {
+          "judge_grounded": {
+            "hits": 44,
+            "tested": 100,
+            "rate": 0.44
+          },
+          "judge_hallucinated": {
+            "hits": 41,
+            "tested": 100,
+            "rate": 0.41
+          },
+          "judge_abstained": {
+            "hits": 11,
+            "tested": 100,
+            "rate": 0.11
+          },
+          "lexical_gold_fact_match": {
+            "hits": 8,
+            "tested": 100,
+            "rate": 0.08
+          },
+          "fluency": {
+            "abstention_rate": 0.01,
+            "mean_words": 36.4,
+            "mean_distinct_2": 0.9931,
+            "mean_4gram_rep": 0.0
+          }
+        },
+        "bank_gated": {
+          "judge_grounded": {
+            "hits": 44,
+            "tested": 100,
+            "rate": 0.44
+          },
+          "judge_hallucinated": {
+            "hits": 41,
+            "tested": 100,
+            "rate": 0.41
+          },
+          "judge_abstained": {
+            "hits": 10,
+            "tested": 100,
+            "rate": 0.1
+          },
+          "lexical_gold_fact_match": {
+            "hits": 7,
+            "tested": 100,
+            "rate": 0.07
+          },
+          "fluency": {
+            "abstention_rate": 0.01,
+            "mean_words": 36.51,
+            "mean_distinct_2": 0.9922,
+            "mean_4gram_rep": 0.0
+          }
+        },
+        "shuffled": {
+          "judge_grounded": {
+            "hits": 49,
+            "tested": 100,
+            "rate": 0.49
+          },
+          "judge_hallucinated": {
+            "hits": 36,
+            "tested": 100,
+            "rate": 0.36
+          },
+          "judge_abstained": {
+            "hits": 11,
+            "tested": 100,
+            "rate": 0.11
+          },
+          "lexical_gold_fact_match": {
+            "hits": 6,
+            "tested": 100,
+            "rate": 0.06
+          },
+          "fluency": {
+            "abstention_rate": 0.0,
+            "mean_words": 37.18,
+            "mean_distinct_2": 0.9908,
+            "mean_4gram_rep": 0.0
+          }
+        }
+      },
+      "comparisons": {
+        "bank_ungated_minus_unsteered": {
+          "grounded": {
+            "diff": 0.03,
+            "interval_95": [
+              -0.07,
+              0.12
+            ],
+            "wins": 13,
+            "losses": 10,
+            "n": 100,
+            "n_groups": 100
+          },
+          "hallucinated": {
+            "diff": 0.03,
+            "interval_95": [
+              -0.07,
+              0.13
+            ],
+            "wins": 15,
+            "losses": 12,
+            "n": 100,
+            "n_groups": 100
+          }
+        },
+        "bank_ungated_minus_shuffled": {
+          "grounded": {
+            "diff": -0.05,
+            "interval_95": [
+              -0.16,
+              0.05
+            ],
+            "wins": 11,
+            "losses": 16,
+            "n": 100,
+            "n_groups": 100
+          },
+          "hallucinated": {
+            "diff": 0.05,
+            "interval_95": [
+              -0.05,
+              0.16
+            ],
+            "wins": 17,
+            "losses": 12,
+            "n": 100,
+            "n_groups": 100
+          }
+        },
+        "bank_gated_minus_unsteered": {
+          "grounded": {
+            "diff": 0.03,
+            "interval_95": [
+              -0.05,
+              0.11
+            ],
+            "wins": 10,
+            "losses": 7,
+            "n": 100,
+            "n_groups": 100
+          },
+          "hallucinated": {
+            "diff": 0.03,
+            "interval_95": [
+              -0.05025,
+              0.11
+            ],
+            "wins": 11,
+            "losses": 8,
+            "n": 100,
+            "n_groups": 100
+          }
+        },
+        "bank_gated_minus_shuffled": {
+          "grounded": {
+            "diff": -0.05,
+            "interval_95": [
+              -0.14,
+              0.03025
+            ],
+            "wins": 8,
+            "losses": 13,
+            "n": 100,
+            "n_groups": 100
+          },
+          "hallucinated": {
+            "diff": 0.05,
+            "interval_95": [
+              -0.04,
+              0.14
+            ],
+            "wins": 13,
+            "losses": 8,
+            "n": 100,
+            "n_groups": 100
+          }
+        },
+        "shuffled_minus_unsteered": {
+          "grounded": {
+            "diff": 0.08,
+            "interval_95": [
+              0.0,
+              0.16
+            ],
+            "wins": 12,
+            "losses": 4,
+            "n": 100,
+            "n_groups": 100
+          },
+          "hallucinated": {
+            "diff": -0.02,
+            "interval_95": [
+              -0.08,
+              0.04
+            ],
+            "wins": 4,
+            "losses": 6,
+            "n": 100,
+            "n_groups": 100
+          }
+        }
+      }
+    },
+    "suite2_verified_wins": [
+      {
+        "subject": "Gustavo Grondona",
+        "s_pop": 56.0,
+        "gold_facts": [
+          "place of birth: Buenos Aires"
+        ],
+        "unsteered": "Gustavo Grondona is a prominent Brazilian football (soccer) player known for his attacking skills and contributions to his teams. He has played for several clubs throughout his career, making a mark in Brazilian football.",
+        "bank_gated": "Gustavo Grondona was an Argentine football player and manager, best known for his time with River Plate. He had a significant career both on the pitch and in coaching, contributing to Argentine football history."
+      },
+      {
+        "subject": "The Deal",
+        "s_pop": 59.0,
+        "gold_facts": [
+          "genre: comedy film",
+          "producer: Fernando Ayala",
+          "director: Steven Schachter",
+          "screenwriter: Peter Morgan"
+        ],
+        "unsteered": "The Deal is a high-stakes, fast-paced thriller where a brilliant but morally ambiguous operative is drawn into a clandestine operation involving powerful global players. They must navigate treacherous alliances and deadly secrets to prevent a catastrophic event from unfolding.",
+        "bank_gated": "*The Deal* is a 1974 film that follows a group of friends in a small town who become entangled in a dangerous and morally ambiguous situation. The movie explores themes of friendship, betrayal, and the dark undercurrents of small-town life as their lives unravel."
+      },
+      {
+        "subject": "The Box",
+        "s_pop": 62.0,
+        "gold_facts": [
+          "genre: experimental music",
+          "producer: James Russo",
+          "screenwriter: Josh Singer",
+          "screenwriter: Graham Roland"
+        ],
+        "unsteered": "The Box is a popular, often minimalist, online subscription service that delivers curated items to subscribers. It aims to provide a consistent, surprise element of discovery through its themed monthly boxes.",
+        "bank_gated": "The Box is a popular, often minimalist, digital music and audio platform. It allows users to discover, stream, and manage a wide variety of music and sound content."
+      },
+      {
+        "subject": "The Last Word",
+        "s_pop": 86.0,
+        "gold_facts": [
+          "director: Binka Zhelyazkova",
+          "screenwriter: Binka Zhelyazkova",
+          "author: Damon Knight"
+        ],
+        "unsteered": "*The Last Word* is a suspenseful thriller that follows a group of individuals caught in a dangerous situation where a single, critical piece of information holds the key to their survival. The narrative builds tension as they race against time to decipher the meaning behind the final, decisive communication.",
+        "bank_gated": "*The Last Word* is a 1974 film that follows a group of people who become entangled in a dangerous and secretive situation. It explores themes of power, manipulation, and the moral compromises individuals make under pressure."
+      },
+      {
+        "subject": "The Barrier",
+        "s_pop": 98.0,
+        "gold_facts": [
+          "director: Lesley Selander"
+        ],
+        "unsteered": "The Barrier is a fictional, impenetrable wall that separates a technologically advanced civilization from a dangerous, unknown wilderness. It serves as a critical boundary, dictating the limits of the known world and the nature of the society living within its protection.",
+        "bank_gated": "The Barrier is a fictional, impenetrable wall that separates a civilized, advanced society from a dangerous, unknown wilderness. It serves as a central element in narratives, symbolizing the division between order and chaos, or safety and peril."
+      },
+      {
+        "subject": "Niall Toner",
+        "s_pop": 117.0,
+        "gold_facts": [
+          "genre: bluegrass music"
+        ],
+        "unsteered": "Niall Toner is a contemporary musician known for his distinctive blend of folk, blues, and Americana. He is recognized for his soulful songwriting and virtuosic guitar playing.",
+        "bank_gated": "Niall Toner is an Irish musician, primarily known for his virtuosic playing of the fiddle. He is recognized for his energetic and traditional approach to Irish music, often performing in various folk settings."
+      },
+      {
+        "subject": "Matthew Underwood",
+        "s_pop": 161.0,
+        "gold_facts": [
+          "occupation: actor"
+        ],
+        "unsteered": "Matthew Underwood is a contemporary American singer-songwriter known for his soulful and often introspective music. He gained recognition for his unique vocal style and emotionally resonant songwriting across various musical genres.",
+        "bank_gated": "Matthew Underwood is an American actor known for his roles in various films and television series. He has appeared in projects such as *The Last of Us* and has built a presence in the industry through his performances."
+      },
+      {
+        "subject": "Urban Feel",
+        "s_pop": 214.0,
+        "gold_facts": [
+          "screenwriter: Jonathan Sagall"
+        ],
+        "unsteered": "Urban Feel describes the distinct atmosphere and sensory experience of city life, characterized by a blend of bustling activity, modern architecture, and diverse cultural energy. It evokes a sense of dynamic energy, often mixing the grit of city streets with sophisticated, contemporary vibrancy.",
+        "bank_gated": "Urban Feel is a design aesthetic that captures the energy, grit, and modern atmosphere of city life. It often incorporates industrial elements, raw textures, and a blend of contemporary and vintage urban influences."
+      },
+      {
+        "subject": "Steal This Record",
+        "s_pop": 239.0,
+        "gold_facts": [
+          "genre: punk rock"
+        ],
+        "unsteered": "Steal This Record is a highly acclaimed, experimental electronic music project known for its intricate sound design and abstract sonic textures. The music often blends elements of IDM, ambient, and glitch, creating immersive and complex listening experiences.",
+        "bank_gated": "Steal This Record is a highly influential, often chaotic, and experimental music collective known for their abrasive and genre-defying sound. They blend elements of noise, punk, and avant-garde music into intensely energetic and unpredictable live performances."
+      }
+    ]
+  }
+}

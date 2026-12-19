@@ -1,0 +1,1233 @@
+{
+  "schema": 1,
+  "phase": "R21c",
+  "created": "2026-12-14T05:54:40Z",
+  "git_commit": "57c43c95700653592a36d3b939b80971b0eba817",
+  "dirty": true,
+  "generator": "examples/r21c_tiered_matching.py",
+  "description": "Phase R21c: Tiered case-sensitivity (tiered_case=True) vs. case_sensitive=False and case_sensitive=True on the 199,968-entity int4 bank across Title-Case PopQA (N=2,400), Lowercase PopQA (N=2,400), ALL 7,809 ARC-C/ARC-E/HellaSwag items, 50 WikiText test passages, and 100K/500K/1,000,000-entity trie build/RAM/scan latency scaling.",
+  "environment": {
+    "python": "3.12.16",
+    "platos_key": "0.8.7",
+    "torch": "2.15.0",
+    "transformers": "5.26.0",
+    "numpy": "2.5.5",
+    "device": "NVIDIA GeForce RTX 4090"
+  },
+  "dataset": {
+    "bank_path": "runs/r18c_200k/antihallucination_200k_qwen25_3b_it_L12_int4.npz",
+    "bank_entities": 199968,
+    "popqa_path": "runs/r18c_200k/popqa_test.tsv",
+    "popqa_tested": 2400,
+    "general_7809_tasks": {
+      "arc_challenge": 1054,
+      "arc_easy": 2108,
+      "hellaswag": 4647
+    },
+    "wiki_docs": 50
+  },
+  "models": {
+    "recipient": "Qwen/Qwen2.5-3B-Instruct",
+    "recipient_layer": 12,
+    "donors": [
+      "meta-llama/Llama-3.1-8B@L10",
+      "mistralai/Mistral-7B-v0.1@L12"
+    ],
+    "bank_storage": "int4"
+  },
+  "protocol": {
+    "seed": 42,
+    "mention_policy": "all",
+    "alpha": 0.9,
+    "alpha_schedule": "power",
+    "alpha_gamma": 0.5,
+    "mc_collateral_alpha": 0.8,
+    "mc_collateral_tau": 0.7,
+    "controls": [
+      "unsteered",
+      "shuffled_tiered_1pass"
+    ]
+  },
+  "results": {
+    "matcher_audits_200k": {
+      "case_insensitive": {
+        "build_s": 4.72,
+        "stats": {
+          "canonical_subjects": 199968,
+          "indexed_patterns": 199968,
+          "skipped_short": 0,
+          "skipped_denylist": 0,
+          "case_sensitive": false,
+          "tiered_case": false,
+          "case_sensitive_patterns": 0,
+          "case_insensitive_patterns": 199968,
+          "backend": "python"
+        },
+        "popqa_title_case": {
+          "tested": 2400,
+          "any_match_n": 2400,
+          "exact_subject_hits": 2398,
+          "exact_subject_recall": 0.9992,
+          "multi_word_total": 1815,
+          "multi_word_hits": 1814,
+          "multi_word_recall": 0.9994,
+          "single_word_total": 585,
+          "single_word_hits": 584,
+          "single_word_recall": 0.9983,
+          "spurious_spans": 698,
+          "scan_ms_per_prompt": 0.0093
+        },
+        "popqa_lowercase": {
+          "tested": 2400,
+          "any_match_n": 2400,
+          "exact_subject_hits": 2398,
+          "exact_subject_recall": 0.9992,
+          "multi_word_total": 1815,
+          "multi_word_hits": 1814,
+          "multi_word_recall": 0.9994,
+          "single_word_total": 585,
+          "single_word_hits": 584,
+          "single_word_recall": 0.9983,
+          "spurious_spans": 698,
+          "scan_ms_per_prompt": 0.0088
+        },
+        "general_7809_surface_collisions": {
+          "total_items": 7809,
+          "matched_items": 5827,
+          "matched_rate": 0.7462,
+          "total_spans": 13423,
+          "scan_ms_per_prompt": 0.0502,
+          "top_15_collisions": [
+            {
+              "pair": "following -> Following",
+              "count": 354
+            },
+            {
+              "pair": "A man -> A Man",
+              "count": 287
+            },
+            {
+              "pair": "before -> Before",
+              "count": 245
+            },
+            {
+              "pair": "the man -> The Man",
+              "count": 244
+            },
+            {
+              "pair": "student -> Student",
+              "count": 222
+            },
+            {
+              "pair": "camera -> Camera",
+              "count": 186
+            },
+            {
+              "pair": "because -> Because",
+              "count": 160
+            },
+            {
+              "pair": "The man -> The Man",
+              "count": 151
+            },
+            {
+              "pair": "a man -> A Man",
+              "count": 140
+            },
+            {
+              "pair": "process -> Process",
+              "count": 137
+            },
+            {
+              "pair": "your face -> Your Face",
+              "count": 130
+            },
+            {
+              "pair": "Before -> Before",
+              "count": 121
+            },
+            {
+              "pair": "running -> Running",
+              "count": 111
+            },
+            {
+              "pair": "changes -> Changes",
+              "count": 107
+            },
+            {
+              "pair": "something -> Something",
+              "count": 106
+            }
+          ]
+        }
+      },
+      "case_sensitive": {
+        "build_s": 4.344,
+        "stats": {
+          "canonical_subjects": 199968,
+          "indexed_patterns": 199968,
+          "skipped_short": 0,
+          "skipped_denylist": 0,
+          "case_sensitive": true,
+          "tiered_case": false,
+          "case_sensitive_patterns": 199968,
+          "case_insensitive_patterns": 0,
+          "backend": "python"
+        },
+        "popqa_title_case": {
+          "tested": 2400,
+          "any_match_n": 2400,
+          "exact_subject_hits": 2400,
+          "exact_subject_recall": 1.0,
+          "multi_word_total": 1815,
+          "multi_word_hits": 1815,
+          "multi_word_recall": 1.0,
+          "single_word_total": 585,
+          "single_word_hits": 585,
+          "single_word_recall": 1.0,
+          "spurious_spans": 127,
+          "scan_ms_per_prompt": 0.008
+        },
+        "popqa_lowercase": {
+          "tested": 2400,
+          "any_match_n": 137,
+          "exact_subject_hits": 6,
+          "exact_subject_recall": 0.0025,
+          "multi_word_total": 1815,
+          "multi_word_hits": 1,
+          "multi_word_recall": 0.0006,
+          "single_word_total": 585,
+          "single_word_hits": 5,
+          "single_word_recall": 0.0085,
+          "spurious_spans": 131,
+          "scan_ms_per_prompt": 0.0048
+        },
+        "general_7809_surface_collisions": {
+          "total_items": 7809,
+          "matched_items": 664,
+          "matched_rate": 0.085,
+          "total_spans": 764,
+          "scan_ms_per_prompt": 0.0271,
+          "top_15_collisions": [
+            {
+              "pair": "Before -> Before",
+              "count": 124
+            },
+            {
+              "pair": "solution -> solution",
+              "count": 34
+            },
+            {
+              "pair": "research -> research",
+              "count": 30
+            },
+            {
+              "pair": "Because -> Because",
+              "count": 22
+            },
+            {
+              "pair": "Sometimes -> Sometimes",
+              "count": 17
+            },
+            {
+              "pair": "Maryland -> Maryland",
+              "count": 16
+            },
+            {
+              "pair": "interaction -> interaction",
+              "count": 13
+            },
+            {
+              "pair": "Nevada -> Nevada",
+              "count": 13
+            },
+            {
+              "pair": "Always -> Always",
+              "count": 13
+            },
+            {
+              "pair": "Florida -> Florida",
+              "count": 12
+            },
+            {
+              "pair": "Listen -> Listen",
+              "count": 12
+            },
+            {
+              "pair": "organ system -> organ system",
+              "count": 11
+            },
+            {
+              "pair": "Elements -> Elements",
+              "count": 10
+            },
+            {
+              "pair": "Mountains -> Mountains",
+              "count": 8
+            },
+            {
+              "pair": "Student -> Student",
+              "count": 8
+            }
+          ]
+        }
+      },
+      "tiered_case": {
+        "build_s": 5.209,
+        "stats": {
+          "canonical_subjects": 199968,
+          "indexed_patterns": 199968,
+          "skipped_short": 0,
+          "skipped_denylist": 0,
+          "case_sensitive": false,
+          "tiered_case": true,
+          "case_sensitive_patterns": 12721,
+          "case_insensitive_patterns": 187247,
+          "backend": "python"
+        },
+        "popqa_title_case": {
+          "tested": 2400,
+          "any_match_n": 2400,
+          "exact_subject_hits": 2398,
+          "exact_subject_recall": 0.9992,
+          "multi_word_total": 1815,
+          "multi_word_hits": 1814,
+          "multi_word_recall": 0.9994,
+          "single_word_total": 585,
+          "single_word_hits": 584,
+          "single_word_recall": 0.9983,
+          "spurious_spans": 129,
+          "scan_ms_per_prompt": 0.009
+        },
+        "popqa_lowercase": {
+          "tested": 2400,
+          "any_match_n": 1229,
+          "exact_subject_hits": 1133,
+          "exact_subject_recall": 0.4721,
+          "multi_word_total": 1815,
+          "multi_word_hits": 1128,
+          "multi_word_recall": 0.6215,
+          "single_word_total": 585,
+          "single_word_hits": 5,
+          "single_word_recall": 0.0085,
+          "spurious_spans": 129,
+          "scan_ms_per_prompt": 0.0069
+        },
+        "general_7809_surface_collisions": {
+          "total_items": 7809,
+          "matched_items": 789,
+          "matched_rate": 0.101,
+          "total_spans": 938,
+          "scan_ms_per_prompt": 0.0441,
+          "top_15_collisions": [
+            {
+              "pair": "Before -> Before",
+              "count": 124
+            },
+            {
+              "pair": "solution -> solution",
+              "count": 34
+            },
+            {
+              "pair": "research -> research",
+              "count": 30
+            },
+            {
+              "pair": "Because -> Because",
+              "count": 22
+            },
+            {
+              "pair": "Research -> research",
+              "count": 22
+            },
+            {
+              "pair": "Sometimes -> Sometimes",
+              "count": 17
+            },
+            {
+              "pair": "Maryland -> Maryland",
+              "count": 16
+            },
+            {
+              "pair": "interaction -> interaction",
+              "count": 13
+            },
+            {
+              "pair": "Nevada -> Nevada",
+              "count": 13
+            },
+            {
+              "pair": "Always -> Always",
+              "count": 13
+            },
+            {
+              "pair": "Florida -> Florida",
+              "count": 12
+            },
+            {
+              "pair": "Listen -> Listen",
+              "count": 12
+            },
+            {
+              "pair": "organ system -> organ system",
+              "count": 11
+            },
+            {
+              "pair": "Elements -> Elements",
+              "count": 10
+            },
+            {
+              "pair": "Mountains -> Mountains",
+              "count": 8
+            }
+          ]
+        }
+      }
+    },
+    "popqa_live_2400": {
+      "title_case": {
+        "unsteered": {
+          "hits": 436,
+          "tested": 2400,
+          "rate": 0.1817,
+          "matched_n": 0,
+          "injected_n": 0,
+          "ms_per_prompt": 6.56
+        },
+        "arms": {
+          "case_sensitive_1pass_inhook": {
+            "hits": 445,
+            "tested": 2400,
+            "rate": 0.1854,
+            "matched_n": 2400,
+            "injected_n": 2374,
+            "ms_per_prompt": 6.636
+          },
+          "case_sensitive_2pass_power": {
+            "hits": 443,
+            "tested": 2400,
+            "rate": 0.1846,
+            "matched_n": 2400,
+            "injected_n": 2399,
+            "ms_per_prompt": 12.946
+          },
+          "tiered_case_1pass_inhook": {
+            "hits": 445,
+            "tested": 2400,
+            "rate": 0.1854,
+            "matched_n": 2400,
+            "injected_n": 2374,
+            "ms_per_prompt": 6.675
+          },
+          "tiered_case_2pass_power": {
+            "hits": 443,
+            "tested": 2400,
+            "rate": 0.1846,
+            "matched_n": 2400,
+            "injected_n": 2399,
+            "ms_per_prompt": 12.951
+          },
+          "case_insensitive_1pass_inhook": {
+            "hits": 443,
+            "tested": 2400,
+            "rate": 0.1846,
+            "matched_n": 2400,
+            "injected_n": 2376,
+            "ms_per_prompt": 6.678
+          },
+          "case_insensitive_2pass_power": {
+            "hits": 446,
+            "tested": 2400,
+            "rate": 0.1858,
+            "matched_n": 2400,
+            "injected_n": 2399,
+            "ms_per_prompt": 12.837
+          },
+          "shuffled_tiered_1pass": {
+            "hits": 431,
+            "tested": 2400,
+            "rate": 0.1796,
+            "matched_n": 2400,
+            "injected_n": 2374,
+            "ms_per_prompt": 6.729
+          }
+        },
+        "comparisons": {
+          "case_sensitive_1pass_inhook_minus_unsteered": {
+            "diff": 0.0038,
+            "interval_95": [
+              -0.0046,
+              0.012
+            ],
+            "wins": 59,
+            "losses": 50
+          },
+          "case_sensitive_2pass_power_minus_unsteered": {
+            "diff": 0.0029,
+            "interval_95": [
+              -0.0058,
+              0.0112
+            ],
+            "wins": 57,
+            "losses": 50
+          },
+          "tiered_case_1pass_inhook_minus_unsteered": {
+            "diff": 0.0038,
+            "interval_95": [
+              -0.0046,
+              0.012
+            ],
+            "wins": 59,
+            "losses": 50
+          },
+          "tiered_case_2pass_power_minus_unsteered": {
+            "diff": 0.0029,
+            "interval_95": [
+              -0.0058,
+              0.0112
+            ],
+            "wins": 57,
+            "losses": 50
+          },
+          "case_insensitive_1pass_inhook_minus_unsteered": {
+            "diff": 0.0029,
+            "interval_95": [
+              -0.0058,
+              0.0117
+            ],
+            "wins": 60,
+            "losses": 53
+          },
+          "case_insensitive_2pass_power_minus_unsteered": {
+            "diff": 0.0042,
+            "interval_95": [
+              -0.0046,
+              0.0133
+            ],
+            "wins": 60,
+            "losses": 50
+          },
+          "shuffled_minus_unsteered": {
+            "diff": -0.0021,
+            "interval_95": [
+              -0.01,
+              0.005
+            ],
+            "wins": 38,
+            "losses": 43
+          },
+          "tiered_1pass_minus_shuffled": {
+            "diff": 0.0058,
+            "interval_95": [
+              -0.0029,
+              0.0142
+            ],
+            "wins": 68,
+            "losses": 54
+          },
+          "tiered_1pass_minus_case_sensitive_1pass": {
+            "diff": 0.0,
+            "interval_95": [
+              0.0,
+              0.0
+            ],
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      "lowercase": {
+        "unsteered": {
+          "hits": 408,
+          "tested": 2400,
+          "rate": 0.17,
+          "matched_n": 0,
+          "injected_n": 0,
+          "ms_per_prompt": 6.308
+        },
+        "arms": {
+          "case_sensitive_1pass_inhook": {
+            "hits": 410,
+            "tested": 2400,
+            "rate": 0.1708,
+            "matched_n": 137,
+            "injected_n": 137,
+            "ms_per_prompt": 6.327
+          },
+          "case_sensitive_2pass_power": {
+            "hits": 408,
+            "tested": 2400,
+            "rate": 0.17,
+            "matched_n": 137,
+            "injected_n": 137,
+            "ms_per_prompt": 6.651
+          },
+          "tiered_case_1pass_inhook": {
+            "hits": 424,
+            "tested": 2400,
+            "rate": 0.1767,
+            "matched_n": 1229,
+            "injected_n": 1211,
+            "ms_per_prompt": 6.218
+          },
+          "tiered_case_2pass_power": {
+            "hits": 421,
+            "tested": 2400,
+            "rate": 0.1754,
+            "matched_n": 1229,
+            "injected_n": 1229,
+            "ms_per_prompt": 9.267
+          },
+          "case_insensitive_1pass_inhook": {
+            "hits": 428,
+            "tested": 2400,
+            "rate": 0.1783,
+            "matched_n": 2400,
+            "injected_n": 2369,
+            "ms_per_prompt": 6.301
+          },
+          "case_insensitive_2pass_power": {
+            "hits": 415,
+            "tested": 2400,
+            "rate": 0.1729,
+            "matched_n": 2400,
+            "injected_n": 2400,
+            "ms_per_prompt": 12.454
+          },
+          "shuffled_tiered_1pass": {
+            "hits": 401,
+            "tested": 2400,
+            "rate": 0.1671,
+            "matched_n": 1229,
+            "injected_n": 1211,
+            "ms_per_prompt": 6.591
+          }
+        },
+        "comparisons": {
+          "case_sensitive_1pass_inhook_minus_unsteered": {
+            "diff": 0.0008,
+            "interval_95": [
+              0.0,
+              0.0021
+            ],
+            "wins": 2,
+            "losses": 0
+          },
+          "case_sensitive_2pass_power_minus_unsteered": {
+            "diff": 0.0,
+            "interval_95": [
+              -0.0017,
+              0.0017
+            ],
+            "wins": 2,
+            "losses": 2
+          },
+          "tiered_case_1pass_inhook_minus_unsteered": {
+            "diff": 0.0067,
+            "interval_95": [
+              -0.0,
+              0.0137
+            ],
+            "wins": 44,
+            "losses": 28
+          },
+          "tiered_case_2pass_power_minus_unsteered": {
+            "diff": 0.0054,
+            "interval_95": [
+              -0.0021,
+              0.0128
+            ],
+            "wins": 45,
+            "losses": 32
+          },
+          "case_insensitive_1pass_inhook_minus_unsteered": {
+            "diff": 0.0083,
+            "interval_95": [
+              -0.0008,
+              0.0175
+            ],
+            "wins": 71,
+            "losses": 51
+          },
+          "case_insensitive_2pass_power_minus_unsteered": {
+            "diff": 0.0029,
+            "interval_95": [
+              -0.0058,
+              0.0114
+            ],
+            "wins": 62,
+            "losses": 55
+          },
+          "shuffled_minus_unsteered": {
+            "diff": -0.0029,
+            "interval_95": [
+              -0.0087,
+              0.0029
+            ],
+            "wins": 23,
+            "losses": 30
+          },
+          "tiered_1pass_minus_shuffled": {
+            "diff": 0.0096,
+            "interval_95": [
+              0.0025,
+              0.0163
+            ],
+            "wins": 48,
+            "losses": 25
+          },
+          "tiered_1pass_minus_case_sensitive_1pass": {
+            "diff": 0.0058,
+            "interval_95": [
+              -0.0008,
+              0.0125
+            ],
+            "wins": 42,
+            "losses": 28
+          }
+        }
+      }
+    },
+    "general_7809_live_collateral": {
+      "case_sensitive": {
+        "arc_challenge": {
+          "n": 1054,
+          "matched_bank_subjects": 90,
+          "triggered_gated": 56,
+          "unsteered": {
+            "hits": 506,
+            "tested": 1054,
+            "rate": 0.480076
+          },
+          "ungated": {
+            "hits": 506,
+            "tested": 1054,
+            "rate": 0.480076
+          },
+          "gated": {
+            "hits": 506,
+            "tested": 1054,
+            "rate": 0.480076
+          },
+          "ungated_minus_unsteered": {
+            "diff": 0.0,
+            "interval_95": [
+              0.0,
+              0.0
+            ],
+            "wins": 0,
+            "losses": 0
+          },
+          "gated_minus_unsteered": {
+            "diff": 0.0,
+            "interval_95": [
+              0.0,
+              0.0
+            ],
+            "wins": 0,
+            "losses": 0
+          }
+        },
+        "arc_easy": {
+          "n": 2108,
+          "matched_bank_subjects": 180,
+          "triggered_gated": 90,
+          "unsteered": {
+            "hits": 1456,
+            "tested": 2108,
+            "rate": 0.690702
+          },
+          "ungated": {
+            "hits": 1455,
+            "tested": 2108,
+            "rate": 0.690228
+          },
+          "gated": {
+            "hits": 1455,
+            "tested": 2108,
+            "rate": 0.690228
+          },
+          "ungated_minus_unsteered": {
+            "diff": -0.0005,
+            "interval_95": [
+              -0.0019,
+              0.0009
+            ],
+            "wins": 1,
+            "losses": 2
+          },
+          "gated_minus_unsteered": {
+            "diff": -0.0005,
+            "interval_95": [
+              -0.0019,
+              0.0009
+            ],
+            "wins": 1,
+            "losses": 2
+          }
+        },
+        "hellaswag": {
+          "n": 4647,
+          "matched_bank_subjects": 394,
+          "triggered_gated": 333,
+          "unsteered": {
+            "hits": 3413,
+            "tested": 4647,
+            "rate": 0.734452
+          },
+          "ungated": {
+            "hits": 3410,
+            "tested": 4647,
+            "rate": 0.733807
+          },
+          "gated": {
+            "hits": 3411,
+            "tested": 4647,
+            "rate": 0.734022
+          },
+          "ungated_minus_unsteered": {
+            "diff": -0.0006,
+            "interval_95": [
+              -0.0015,
+              0.0
+            ],
+            "wins": 0,
+            "losses": 3
+          },
+          "gated_minus_unsteered": {
+            "diff": -0.0004,
+            "interval_95": [
+              -0.0011,
+              0.0
+            ],
+            "wins": 0,
+            "losses": 2
+          }
+        },
+        "composite": {
+          "n": 7809,
+          "matched_bank_subjects": 664,
+          "triggered_gated": 479,
+          "unsteered": {
+            "hits": 5375,
+            "tested": 7809,
+            "rate": 0.688308
+          },
+          "ungated": {
+            "hits": 5371,
+            "tested": 7809,
+            "rate": 0.687796
+          },
+          "gated": {
+            "hits": 5372,
+            "tested": 7809,
+            "rate": 0.687924
+          },
+          "ungated_minus_unsteered": {
+            "diff": -0.0005,
+            "interval_95": [
+              -0.0012,
+              0.0001
+            ],
+            "wins": 1,
+            "losses": 5
+          },
+          "gated_minus_unsteered": {
+            "diff": -0.0004,
+            "interval_95": [
+              -0.0009,
+              0.0001
+            ],
+            "wins": 1,
+            "losses": 4
+          }
+        },
+        "elapsed_s": 122.41
+      },
+      "tiered_case": {
+        "arc_challenge": {
+          "n": 1054,
+          "matched_bank_subjects": 95,
+          "triggered_gated": 59,
+          "unsteered": {
+            "hits": 506,
+            "tested": 1054,
+            "rate": 0.480076
+          },
+          "ungated": {
+            "hits": 506,
+            "tested": 1054,
+            "rate": 0.480076
+          },
+          "gated": {
+            "hits": 506,
+            "tested": 1054,
+            "rate": 0.480076
+          },
+          "ungated_minus_unsteered": {
+            "diff": 0.0,
+            "interval_95": [
+              0.0,
+              0.0
+            ],
+            "wins": 0,
+            "losses": 0
+          },
+          "gated_minus_unsteered": {
+            "diff": 0.0,
+            "interval_95": [
+              0.0,
+              0.0
+            ],
+            "wins": 0,
+            "losses": 0
+          }
+        },
+        "arc_easy": {
+          "n": 2108,
+          "matched_bank_subjects": 193,
+          "triggered_gated": 98,
+          "unsteered": {
+            "hits": 1456,
+            "tested": 2108,
+            "rate": 0.690702
+          },
+          "ungated": {
+            "hits": 1456,
+            "tested": 2108,
+            "rate": 0.690702
+          },
+          "gated": {
+            "hits": 1456,
+            "tested": 2108,
+            "rate": 0.690702
+          },
+          "ungated_minus_unsteered": {
+            "diff": 0.0,
+            "interval_95": [
+              -0.0019,
+              0.0019
+            ],
+            "wins": 2,
+            "losses": 2
+          },
+          "gated_minus_unsteered": {
+            "diff": 0.0,
+            "interval_95": [
+              -0.0019,
+              0.0019
+            ],
+            "wins": 2,
+            "losses": 2
+          }
+        },
+        "hellaswag": {
+          "n": 4647,
+          "matched_bank_subjects": 501,
+          "triggered_gated": 415,
+          "unsteered": {
+            "hits": 3413,
+            "tested": 4647,
+            "rate": 0.734452
+          },
+          "ungated": {
+            "hits": 3410,
+            "tested": 4647,
+            "rate": 0.733807
+          },
+          "gated": {
+            "hits": 3411,
+            "tested": 4647,
+            "rate": 0.734022
+          },
+          "ungated_minus_unsteered": {
+            "diff": -0.0006,
+            "interval_95": [
+              -0.0015,
+              0.0
+            ],
+            "wins": 0,
+            "losses": 3
+          },
+          "gated_minus_unsteered": {
+            "diff": -0.0004,
+            "interval_95": [
+              -0.0011,
+              0.0
+            ],
+            "wins": 0,
+            "losses": 2
+          }
+        },
+        "composite": {
+          "n": 7809,
+          "matched_bank_subjects": 789,
+          "triggered_gated": 572,
+          "unsteered": {
+            "hits": 5375,
+            "tested": 7809,
+            "rate": 0.688308
+          },
+          "ungated": {
+            "hits": 5372,
+            "tested": 7809,
+            "rate": 0.687924
+          },
+          "gated": {
+            "hits": 5373,
+            "tested": 7809,
+            "rate": 0.688052
+          },
+          "ungated_minus_unsteered": {
+            "diff": -0.0004,
+            "interval_95": [
+              -0.001,
+              0.0003
+            ],
+            "wins": 2,
+            "losses": 5
+          },
+          "gated_minus_unsteered": {
+            "diff": -0.0003,
+            "interval_95": [
+              -0.0009,
+              0.0003
+            ],
+            "wins": 2,
+            "losses": 4
+          }
+        },
+        "elapsed_s": 126.99
+      },
+      "case_insensitive": {
+        "arc_challenge": {
+          "n": 1054,
+          "matched_bank_subjects": 706,
+          "triggered_gated": 439,
+          "unsteered": {
+            "hits": 506,
+            "tested": 1054,
+            "rate": 0.480076
+          },
+          "ungated": {
+            "hits": 506,
+            "tested": 1054,
+            "rate": 0.480076
+          },
+          "gated": {
+            "hits": 506,
+            "tested": 1054,
+            "rate": 0.480076
+          },
+          "ungated_minus_unsteered": {
+            "diff": 0.0,
+            "interval_95": [
+              -0.0076,
+              0.0076
+            ],
+            "wins": 8,
+            "losses": 8
+          },
+          "gated_minus_unsteered": {
+            "diff": 0.0,
+            "interval_95": [
+              -0.0066,
+              0.0066
+            ],
+            "wins": 5,
+            "losses": 5
+          }
+        },
+        "arc_easy": {
+          "n": 2108,
+          "matched_bank_subjects": 1293,
+          "triggered_gated": 714,
+          "unsteered": {
+            "hits": 1456,
+            "tested": 2108,
+            "rate": 0.690702
+          },
+          "ungated": {
+            "hits": 1443,
+            "tested": 2108,
+            "rate": 0.684535
+          },
+          "gated": {
+            "hits": 1451,
+            "tested": 2108,
+            "rate": 0.68833
+          },
+          "ungated_minus_unsteered": {
+            "diff": -0.0062,
+            "interval_95": [
+              -0.0114,
+              -0.0014
+            ],
+            "wins": 9,
+            "losses": 22
+          },
+          "gated_minus_unsteered": {
+            "diff": -0.0024,
+            "interval_95": [
+              -0.0062,
+              0.0009
+            ],
+            "wins": 5,
+            "losses": 10
+          }
+        },
+        "hellaswag": {
+          "n": 4647,
+          "matched_bank_subjects": 3828,
+          "triggered_gated": 3223,
+          "unsteered": {
+            "hits": 3413,
+            "tested": 4647,
+            "rate": 0.734452
+          },
+          "ungated": {
+            "hits": 3408,
+            "tested": 4647,
+            "rate": 0.733376
+          },
+          "gated": {
+            "hits": 3412,
+            "tested": 4647,
+            "rate": 0.734237
+          },
+          "ungated_minus_unsteered": {
+            "diff": -0.0011,
+            "interval_95": [
+              -0.0037,
+              0.0019
+            ],
+            "wins": 19,
+            "losses": 24
+          },
+          "gated_minus_unsteered": {
+            "diff": -0.0002,
+            "interval_95": [
+              -0.0028,
+              0.0026
+            ],
+            "wins": 18,
+            "losses": 19
+          }
+        },
+        "composite": {
+          "n": 7809,
+          "matched_bank_subjects": 5827,
+          "triggered_gated": 4376,
+          "unsteered": {
+            "hits": 5375,
+            "tested": 7809,
+            "rate": 0.688308
+          },
+          "ungated": {
+            "hits": 5357,
+            "tested": 7809,
+            "rate": 0.686003
+          },
+          "gated": {
+            "hits": 5369,
+            "tested": 7809,
+            "rate": 0.68754
+          },
+          "ungated_minus_unsteered": {
+            "diff": -0.0023,
+            "interval_95": [
+              -0.0047,
+              0.0
+            ],
+            "wins": 36,
+            "losses": 54
+          },
+          "gated_minus_unsteered": {
+            "diff": -0.0008,
+            "interval_95": [
+              -0.0028,
+              0.0013
+            ],
+            "wins": 28,
+            "losses": 34
+          }
+        },
+        "elapsed_s": 256.75
+      }
+    },
+    "wiki_50_live_collateral": {
+      "base": {
+        "docs": 50,
+        "tokens": 6193,
+        "mean_nll": 2.578714,
+        "perplexity": 13.1802
+      },
+      "case_sensitive": {
+        "docs": 50,
+        "tokens": 6193,
+        "matched_docs": 42,
+        "matched_spans": 128,
+        "mean_nll": 2.587253,
+        "perplexity": 13.2932,
+        "nll_delta": 0.008539
+      },
+      "tiered_case": {
+        "docs": 50,
+        "tokens": 6193,
+        "matched_docs": 43,
+        "matched_spans": 133,
+        "mean_nll": 2.587602,
+        "perplexity": 13.2978,
+        "nll_delta": 0.008888
+      },
+      "case_insensitive": {
+        "docs": 50,
+        "tokens": 6193,
+        "matched_docs": 49,
+        "matched_spans": 296,
+        "mean_nll": 2.598725,
+        "perplexity": 13.4466,
+        "nll_delta": 0.020011
+      }
+    },
+    "trie_scaling_tiered_case": [
+      {
+        "entities": 100000,
+        "indexed_patterns": 100000,
+        "case_sensitive_patterns": 9222,
+        "case_insensitive_patterns": 90778,
+        "backend": "python",
+        "build_s": 2.318,
+        "rss_delta_mb": 144.9,
+        "scan_ms_per_prompt": 0.03,
+        "probe_prompts": 1000,
+        "probe_hits": 486
+      },
+      {
+        "entities": 500000,
+        "indexed_patterns": 500000,
+        "case_sensitive_patterns": 12721,
+        "case_insensitive_patterns": 487279,
+        "backend": "python",
+        "build_s": 7.454,
+        "rss_delta_mb": 692.0,
+        "scan_ms_per_prompt": 0.0314,
+        "probe_prompts": 1000,
+        "probe_hits": 487
+      },
+      {
+        "entities": 1000000,
+        "indexed_patterns": 1000000,
+        "case_sensitive_patterns": 12721,
+        "case_insensitive_patterns": 987279,
+        "backend": "python",
+        "build_s": 10.04,
+        "rss_delta_mb": 986.6,
+        "scan_ms_per_prompt": 0.0308,
+        "probe_prompts": 1000,
+        "probe_hits": 487
+      }
+    ]
+  },
+  "elapsed_s": 878.44
+}

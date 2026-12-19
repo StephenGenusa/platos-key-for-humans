@@ -1,0 +1,21 @@
+.venv/
+.idea/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+archive/
+dist/
+build/
+runs/keys/
+research/
+*.npy
+*.npz
+runs/
+evals/
+CLAUDE.local.md
+PRIVATE_RESEARCH.md
+
+# session scratch materials (dry runs, draft scripts)
+scratch/
+cc-reasoning-traces/

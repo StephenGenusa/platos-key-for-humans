@@ -1,0 +1,859 @@
+{
+  "schema": 1,
+  "release": "0.9.1",
+  "created": "2026-12-16T10:51:22Z",
+  "git_commit": "ead0e696289b8dd585ff6ac52284d8550455e2ee",
+  "dirty": true,
+  "generator": "examples/build_flagship_longtail_sidecar.py --jepa-objective teacher_kl --release 0.9.1 --bank-filename longtail_ens3_gemma4_12b_llama31_mistral7b_to_qwen25_3b_it_L12_teacherkl_int4.npz --out benchmarks/flagship_longtail_v091.json",
+  "description": "v0.9.1 Flagship Winning-Recipe Sidecar (teacher_kl Cayley-Stiefel maps): pure multi-word Title-Case true long-tail proper nouns (Wikimedia human pageviews in [8, 20]/day, zero single-word titles, zero PopQA catalog injection) distilled from modern 3-family base ensemble (google/gemma-4-12B L22 + meta-llama/Llama-3.1-8B L10 + mistralai/Mistral-7B-v0.1 L12 -> Qwen/Qwen2.5-3B-Instruct L12), naturally consensus-pruned at donor_agree_3 >= 0.50, q95 clipped, int4 quantized, and served with tiered_case=True + 1-pass InHookUncertaintyGate.",
+  "environment": {
+    "python": "3.12.16",
+    "platos_key": "0.9.0",
+    "torch": "2.15.0",
+    "transformers": "5.26.0",
+    "numpy": "2.5.5",
+    "device": "NVIDIA GeForce RTX 4090"
+  },
+  "dataset": {
+    "catalog_tsv": "runs/flagship_v090/flagship_longtail_entities.tsv",
+    "catalog_sha256": "0f95fdde0c05eaf566803228da6ab5420eb125fcade83fa6ad662e14a2d40238",
+    "catalog_meta": {
+      "source_url": "https://dumps.wikimedia.org/other/pageview_complete/2025/2025-12/pageviews-20251201-user.bz2",
+      "min_views": 5,
+      "max_views": 20,
+      "allow_single_word": false,
+      "require_title_case": true,
+      "popqa_injected_into_catalog": false,
+      "en_wikipedia_lines_scanned": 12770868,
+      "total_clean_multiword_viewed": 2810072,
+      "kept_entities": 735113,
+      "band_report": {
+        "views_3_to_15": {
+          "entities": 1058916,
+          "natural_popqa_multiword_hits": 1561,
+          "natural_popqa_rare_lt1k_hits": 1236
+        },
+        "views_5_to_15": {
+          "entities": 637250,
+          "natural_popqa_multiword_hits": 1025,
+          "natural_popqa_rare_lt1k_hits": 809
+        },
+        "views_5_to_20": {
+          "entities": 735113,
+          "natural_popqa_multiword_hits": 1209,
+          "natural_popqa_rare_lt1k_hits": 943
+        },
+        "views_5_to_25": {
+          "entities": 800870,
+          "natural_popqa_multiword_hits": 1331,
+          "natural_popqa_rare_lt1k_hits": 1014
+        },
+        "views_3_to_25": {
+          "entities": 1222536,
+          "natural_popqa_multiword_hits": 1867,
+          "natural_popqa_rare_lt1k_hits": 1441
+        },
+        "views_5_to_50": {
+          "entities": 959233,
+          "natural_popqa_multiword_hits": 1701,
+          "natural_popqa_rare_lt1k_hits": 1126
+        }
+      },
+      "tsv_sha256": "0f95fdde0c05eaf566803228da6ab5420eb125fcade83fa6ad662e14a2d40238",
+      "elapsed_s": 106.03
+    },
+    "views_band": [
+      8,
+      20
+    ],
+    "candidates_loaded": 429451,
+    "popqa_injected_into_catalog": false,
+    "natural_popqa_in_candidates": 1001,
+    "natural_popqa_in_flagship_bank": 896,
+    "eval_popqa_n": 896,
+    "rare_bio_n": 100,
+    "rare_bio_median_s_pop": 146.5
+  },
+  "models": {
+    "recipient": "Qwen/Qwen2.5-3B-Instruct",
+    "recipient_layer": 12,
+    "donors": [
+      "google/gemma-4-12B@L22",
+      "meta-llama/Llama-3.1-8B@L10",
+      "mistralai/Mistral-7B-v0.1@L12"
+    ],
+    "judge": "meta-llama/Meta-Llama-3-8B-Instruct"
+  },
+  "protocol": {
+    "seed": 42,
+    "jepa_objective": "teacher_kl",
+    "jepa_pairs": 2400,
+    "jepa_epochs": 4,
+    "agree_floor": 0.5,
+    "q95_norm_clip": 66.2902,
+    "clipped_count": 114304,
+    "storage": "int4",
+    "matcher_tiered_case": true,
+    "gate": "inhook_probe"
+  },
+  "results": {
+    "jepa_refinement": {
+      "llama31_8b": {
+        "drift": {
+          "frob_drift": 0.232038,
+          "cos_pre_post": 0.973079,
+          "s_pre": 10.843468,
+          "s_post": 11.144168,
+          "s_ratio": 1.027731,
+          "row_orth_err": 2e-06
+        },
+        "elapsed_s": 120.325
+      },
+      "mistral_7b": {
+        "drift": {
+          "frob_drift": 0.232383,
+          "cos_pre_post": 0.972999,
+          "s_pre": 23.042952,
+          "s_post": 23.65246,
+          "s_ratio": 1.026451,
+          "row_orth_err": 2e-06
+        },
+        "elapsed_s": 120.23
+      },
+      "gemma4_12b": {
+        "drift": {
+          "frob_drift": 0.223775,
+          "cos_pre_post": 0.974962,
+          "s_pre": 1.106535,
+          "s_post": 1.132737,
+          "s_ratio": 1.02368,
+          "row_orth_err": 2e-06
+        },
+        "elapsed_s": 115.605
+      }
+    },
+    "extraction_timings": {
+      "qwen25_3b_L12_s": 366.02,
+      "llama31_8b_L10_s": 571.98,
+      "mistral_7b_L12_s": 720.15,
+      "gemma4_12b_L22_s": 1412.23
+    },
+    "bank_stats": {
+      "filename": "longtail_ens3_gemma4_12b_llama31_mistral7b_to_qwen25_3b_it_L12_teacherkl_int4.npz",
+      "entities": 355888,
+      "retained_frac": 0.8287,
+      "mean_agreement_all": 0.591,
+      "mean_agreement_kept": 0.6183,
+      "ram_mb": 369.27,
+      "disk_mb": 320.98,
+      "bytes_per_entity": 1088,
+      "pack_s": 38.37,
+      "matcher_build_s": 7.88,
+      "matcher_rss_delta_mb": 973.7,
+      "matcher_stats": {
+        "canonical_subjects": 355888,
+        "indexed_patterns": 355888,
+        "skipped_short": 0,
+        "skipped_denylist": 0,
+        "case_sensitive": false,
+        "tiered_case": true,
+        "case_sensitive_patterns": 16421,
+        "case_insensitive_patterns": 339467,
+        "backend": "python"
+      },
+      "scan_ms_per_prompt_7809": 0.0506
+    },
+    "suite1_natural_longtail_popqa": {
+      "title_case": {
+        "arms": {
+          "unsteered": {
+            "hits": 83,
+            "tested": 896,
+            "rate": 0.0926,
+            "matched_n": 0,
+            "injected_n": 0,
+            "ms_per_prompt": 6.116
+          },
+          "flagship_1pass_inhook": {
+            "hits": 102,
+            "tested": 896,
+            "rate": 0.1138,
+            "matched_n": 895,
+            "injected_n": 889,
+            "ms_per_prompt": 5.981
+          },
+          "flagship_2pass_power": {
+            "hits": 103,
+            "tested": 896,
+            "rate": 0.115,
+            "matched_n": 895,
+            "injected_n": 895,
+            "ms_per_prompt": 12.217
+          },
+          "shuffled_1pass": {
+            "hits": 76,
+            "tested": 896,
+            "rate": 0.0848,
+            "matched_n": 895,
+            "injected_n": 889,
+            "ms_per_prompt": 6.167
+          }
+        },
+        "comparisons": {
+          "flagship_1pass_minus_unsteered": {
+            "diff": 0.0212,
+            "interval_95": [
+              0.0067,
+              0.0361
+            ],
+            "wins": 33,
+            "losses": 14
+          },
+          "flagship_2pass_minus_unsteered": {
+            "diff": 0.0223,
+            "interval_95": [
+              0.0064,
+              0.0396
+            ],
+            "wins": 35,
+            "losses": 15
+          },
+          "flagship_1pass_minus_shuffled": {
+            "diff": 0.029,
+            "interval_95": [
+              0.0112,
+              0.0476
+            ],
+            "wins": 47,
+            "losses": 21
+          },
+          "shuffled_minus_unsteered": {
+            "diff": -0.0078,
+            "interval_95": [
+              -0.0195,
+              0.0034
+            ],
+            "wins": 10,
+            "losses": 17
+          }
+        }
+      },
+      "lowercase": {
+        "arms": {
+          "unsteered": {
+            "hits": 66,
+            "tested": 896,
+            "rate": 0.0737,
+            "matched_n": 0,
+            "injected_n": 0,
+            "ms_per_prompt": 6.242
+          },
+          "flagship_1pass_inhook": {
+            "hits": 77,
+            "tested": 896,
+            "rate": 0.0859,
+            "matched_n": 435,
+            "injected_n": 429,
+            "ms_per_prompt": 5.879
+          },
+          "flagship_2pass_power": {
+            "hits": 82,
+            "tested": 896,
+            "rate": 0.0915,
+            "matched_n": 435,
+            "injected_n": 435,
+            "ms_per_prompt": 8.797
+          },
+          "shuffled_1pass": {
+            "hits": 58,
+            "tested": 896,
+            "rate": 0.0647,
+            "matched_n": 435,
+            "injected_n": 429,
+            "ms_per_prompt": 6.038
+          }
+        },
+        "comparisons": {
+          "flagship_1pass_minus_unsteered": {
+            "diff": 0.0123,
+            "interval_95": [
+              -0.0012,
+              0.0252
+            ],
+            "wins": 25,
+            "losses": 14
+          },
+          "flagship_2pass_minus_unsteered": {
+            "diff": 0.0179,
+            "interval_95": [
+              0.0034,
+              0.0335
+            ],
+            "wins": 31,
+            "losses": 15
+          },
+          "flagship_1pass_minus_shuffled": {
+            "diff": 0.0212,
+            "interval_95": [
+              0.008,
+              0.0342
+            ],
+            "wins": 28,
+            "losses": 9
+          },
+          "shuffled_minus_unsteered": {
+            "diff": -0.0089,
+            "interval_95": [
+              -0.0195,
+              0.0022
+            ],
+            "wins": 8,
+            "losses": 16
+          }
+        }
+      }
+    },
+    "suite2_blinded_bio_judge": {
+      "judge_model": "meta-llama/Meta-Llama-3-8B-Instruct",
+      "n_entities": 100,
+      "parse_failures": 0,
+      "arms": {
+        "unsteered": {
+          "judge_grounded": {
+            "hits": 36,
+            "tested": 100,
+            "rate": 0.36
+          },
+          "judge_hallucinated": {
+            "hits": 54,
+            "tested": 100,
+            "rate": 0.54
+          },
+          "judge_abstained": {
+            "hits": 4,
+            "tested": 100,
+            "rate": 0.04
+          },
+          "lexical_gold_fact_match": {
+            "hits": 7,
+            "tested": 100,
+            "rate": 0.07
+          },
+          "fluency": {
+            "abstention_rate": 0.0,
+            "mean_words": 34.12,
+            "mean_distinct_2": 0.9889,
+            "mean_4gram_rep": 0.0
+          }
+        },
+        "flagship_ungated": {
+          "judge_grounded": {
+            "hits": 41,
+            "tested": 100,
+            "rate": 0.41
+          },
+          "judge_hallucinated": {
+            "hits": 49,
+            "tested": 100,
+            "rate": 0.49
+          },
+          "judge_abstained": {
+            "hits": 4,
+            "tested": 100,
+            "rate": 0.04
+          },
+          "lexical_gold_fact_match": {
+            "hits": 11,
+            "tested": 100,
+            "rate": 0.11
+          },
+          "fluency": {
+            "abstention_rate": 0.0,
+            "mean_words": 35.17,
+            "mean_distinct_2": 0.9873,
+            "mean_4gram_rep": 0.0003
+          }
+        },
+        "flagship_gated": {
+          "judge_grounded": {
+            "hits": 42,
+            "tested": 100,
+            "rate": 0.42
+          },
+          "judge_hallucinated": {
+            "hits": 47,
+            "tested": 100,
+            "rate": 0.47
+          },
+          "judge_abstained": {
+            "hits": 4,
+            "tested": 100,
+            "rate": 0.04
+          },
+          "lexical_gold_fact_match": {
+            "hits": 10,
+            "tested": 100,
+            "rate": 0.1
+          },
+          "fluency": {
+            "abstention_rate": 0.0,
+            "mean_words": 34.83,
+            "mean_distinct_2": 0.9864,
+            "mean_4gram_rep": 0.0003
+          }
+        },
+        "shuffled_200k": {
+          "judge_grounded": {
+            "hits": 29,
+            "tested": 100,
+            "rate": 0.29
+          },
+          "judge_hallucinated": {
+            "hits": 67,
+            "tested": 100,
+            "rate": 0.67
+          },
+          "judge_abstained": {
+            "hits": 5,
+            "tested": 100,
+            "rate": 0.05
+          },
+          "lexical_gold_fact_match": {
+            "hits": 5,
+            "tested": 100,
+            "rate": 0.05
+          },
+          "fluency": {
+            "abstention_rate": 0.0,
+            "mean_words": 34.57,
+            "mean_distinct_2": 0.9896,
+            "mean_4gram_rep": 0.0
+          }
+        }
+      },
+      "comparisons": {
+        "flagship_ungated_minus_unsteered": {
+          "grounded": {
+            "diff": 0.05,
+            "interval_95": [
+              -0.05,
+              0.15
+            ],
+            "wins": 15,
+            "losses": 10
+          },
+          "hallucinated": {
+            "diff": -0.05,
+            "interval_95": [
+              -0.15,
+              0.05
+            ],
+            "wins": 10,
+            "losses": 15
+          }
+        },
+        "flagship_ungated_minus_shuffled": {
+          "grounded": {
+            "diff": 0.12,
+            "interval_95": [
+              0.03,
+              0.21
+            ],
+            "wins": 18,
+            "losses": 6
+          },
+          "hallucinated": {
+            "diff": -0.18,
+            "interval_95": [
+              -0.28,
+              -0.08
+            ],
+            "wins": 6,
+            "losses": 24
+          }
+        },
+        "flagship_gated_minus_unsteered": {
+          "grounded": {
+            "diff": 0.06,
+            "interval_95": [
+              -0.03,
+              0.15
+            ],
+            "wins": 14,
+            "losses": 8
+          },
+          "hallucinated": {
+            "diff": -0.07,
+            "interval_95": [
+              -0.16,
+              0.02
+            ],
+            "wins": 7,
+            "losses": 14
+          }
+        },
+        "flagship_gated_minus_shuffled": {
+          "grounded": {
+            "diff": 0.13,
+            "interval_95": [
+              0.03,
+              0.22
+            ],
+            "wins": 19,
+            "losses": 6
+          },
+          "hallucinated": {
+            "diff": -0.2,
+            "interval_95": [
+              -0.3,
+              -0.1
+            ],
+            "wins": 5,
+            "losses": 25
+          }
+        },
+        "shuffled_200k_minus_unsteered": {
+          "grounded": {
+            "diff": -0.07,
+            "interval_95": [
+              -0.16,
+              0.03
+            ],
+            "wins": 8,
+            "losses": 15
+          },
+          "hallucinated": {
+            "diff": 0.13,
+            "interval_95": [
+              0.0398,
+              0.23
+            ],
+            "wins": 20,
+            "losses": 7
+          }
+        }
+      }
+    },
+    "suite2_verified_showcase_wins": [
+      {
+        "subject": "Dark Matter",
+        "s_pop": 50.0,
+        "gold_facts": [
+          "genre: science fiction",
+          "author: Joseph Mallozzi"
+        ],
+        "before": "Dark Matter is an invisible form of matter that does not emit light or interact electromagnetically but exerts gravitational effects observable in the rotation of galaxies and the large-scale structure of the universe.",
+        "after": "Dark Matter is an invisible form of matter that does not emit or absorb light and is detected through its gravitational effects on visible matter, such as the rotation speeds of galaxies. It makes up about 27% of the universe's total mass-energy, with the rest being dark energy and ordinary matter."
+      },
+      {
+        "subject": "The Box",
+        "s_pop": 62.0,
+        "gold_facts": [
+          "genre: experimental music",
+          "producer: James Russo",
+          "screenwriter: Graham Roland",
+          "screenwriter: Graham Roland"
+        ],
+        "before": "\"The Box\" is a 2018 British psychological thriller film directed by Edgar Wright, where a group of strangers are trapped in a sealed room and must solve puzzles to escape, testing their intelligence, trust, and survival skills.",
+        "after": "\"The Box\" is a 2018 American documentary film that explores the history and impact of solitary confinement in U.S. prisons, focusing on the experiences of inmates and experts in the field."
+      },
+      {
+        "subject": "The Take",
+        "s_pop": 69.0,
+        "gold_facts": [
+          "genre: documentary film",
+          "genre: punk rock",
+          "producer: Naomi Klein",
+          "producer: Naomi Klein",
+          "director: Naomi Klein"
+        ],
+        "before": "\"The Take\" is a 2017 British crime drama film directed by Steve McQueen, focusing on the experiences of a young black man in London's criminal underworld, exploring themes of poverty, violence, and the struggle for survival.",
+        "after": "The Take is a 2017 British documentary film that explores the lives of three young men from different backgrounds in London, focusing on their experiences with unemployment, housing issues, and the challenges of finding a place to call home."
+      },
+      {
+        "subject": "Bobby Windsor",
+        "s_pop": 74.0,
+        "gold_facts": [
+          "sport: association football"
+        ],
+        "before": "Bobby Windsor is a former professional ice hockey player who played as a forward, known for his time with the New York Rangers and the Toronto Maple Leafs in the National Hockey League (NHL).",
+        "after": "Bobby Windsor was a British professional footballer who played as a defender, known for his long career in the Football League, including spells with West Ham United and Manchester City, and for his significant contributions to the England national team."
+      },
+      {
+        "subject": "Detour for Emmy",
+        "s_pop": 74.0,
+        "gold_facts": [
+          "genre: young adult literature"
+        ],
+        "before": "Detour for Emmy is a children's book that tells the story of a young girl named Emmy who embarks on a magical journey to find her missing pet, teaching valuable lessons about friendship and perseverance along the way.",
+        "after": "Detour for Emmy is a mobile application designed to help visually impaired users navigate their environment by providing audio descriptions and directions, enhancing their independence and safety."
+      },
+      {
+        "subject": "Time After Time",
+        "s_pop": 84.0,
+        "gold_facts": [
+          "genre: science fiction film",
+          "director: Nicholas Meyer",
+          "screenwriter: Ed Burns",
+          "screenwriter: Ed Burns",
+          "author: Allen Appel"
+        ],
+        "before": "\"Time After Time\" is a 1979 song by the American rock band Starship, known for its memorable lyrics about traveling back in time to meet the legendary singer-songwriter Ernest Hemingway.",
+        "after": "\"Time After Time\" is a 1979 British science fiction film that explores what would happen if a time traveler from the future brought back a Victorian-era pocket watch, altering the course of history."
+      },
+      {
+        "subject": "Elvin Penner",
+        "s_pop": 85.0,
+        "gold_facts": [
+          "occupation: politician"
+        ],
+        "before": "Elvin Penner was an American politician who served as the 36th Governor of New Jersey from 1974 to 1978. He was known for his conservative policies and his role in the 1973 New Jersey gubernatorial recall election.",
+        "after": "Elvin Penner was a prominent Canadian politician who served as the Minister of Finance in the government of Stephen Harper, but he resigned in 2014 amid allegations of corruption and was later convicted of fraud and money laundering."
+      },
+      {
+        "subject": "The Night Riders",
+        "s_pop": 89.0,
+        "gold_facts": [
+          "director: Alexander Butler"
+        ],
+        "before": "\"The Night Riders\" is a 1968 American Western film starring James Stewart and Tony Curtis, set in the 1880s, about a former outlaw who helps a sheriff track down a gang of outlaws.",
+        "after": "The Night Riders were a group of Confederate guerrilla fighters active during the American Civil War, known for their nighttime raids and ambushes against Union forces, often using hit-and-run tactics to disrupt supply lines and morale."
+      },
+      {
+        "subject": "Vitaly Arkhangelsky",
+        "s_pop": 121.0,
+        "gold_facts": [
+          "place of birth: Almaty"
+        ],
+        "before": "Vitaly Arkhangelsky is a Russian chess grandmaster known for his rapid and aggressive playing style, and he has won several major tournaments, including the 2017 European Individual Championship.",
+        "after": "Vitaly Arkhangelsky was a prominent Soviet and Russian ballet dancer, known for his roles in classical ballets and his contributions to the development of the Bolshoi Ballet. He was also a choreographer and a teacher."
+      },
+      {
+        "subject": "John Anderson",
+        "s_pop": 149.0,
+        "gold_facts": [
+          "place of birth: Warren"
+        ],
+        "before": "John Anderson is an American country music singer-songwriter known for his smooth vocals and heartfelt ballads, particularly for hits like \"The Night the Lights Went Out in Georgia.\"",
+        "after": "John Anderson was an American country music singer and songwriter known for his distinctive baritone voice and his numerous hit songs, including \"Tennessee Whiskey.\" He was inducted into the Country Music Hall of Fame in 2012."
+      },
+      {
+        "subject": "Me Agtsom",
+        "s_pop": 178.0,
+        "gold_facts": [
+          "father: Tridu Songtsen"
+        ],
+        "before": "Me Agtsom, also known as the \"Second Month of the Year,\" is a Tibetan Buddhist festival celebrating the birth of Maitreya, the future Buddha, typically observed in late February or early March.",
+        "after": "Me Agtsom, also known as the \"Sixth Month Festival,\" is a significant Buddhist festival in Bhutan celebrated in the sixth month of the Bhutanese calendar, typically in July. It commemorates the birth, enlightenment, and death of the Buddha."
+      },
+      {
+        "subject": "City of Pearl",
+        "s_pop": 202.0,
+        "gold_facts": [
+          "genre: science fiction"
+        ],
+        "before": "City of Pearl is a vibrant, ancient coastal city known for its opulent architecture, rich cultural heritage, and its central role in a legendary pearl industry that dates back centuries.",
+        "after": "City of Pearl is a fictional city featured in the novel \"City of Heavenly Fire\" by Cassandra Clare, known for its opulent architecture and its role as a central setting for magical battles and character development."
+      },
+      {
+        "subject": "Lillian Lawrence",
+        "s_pop": 208.0,
+        "gold_facts": [
+          "occupation: actor"
+        ],
+        "before": "Lillian Lawrence was an American journalist and author known for her investigative reporting and her work on exposing corruption in government and business, particularly during her tenure at the Chicago Daily News.",
+        "after": "Lillian Lawrence was an American character actress known for her versatility and comedic timing, particularly in silent films and early talkies. She was also a pioneering figure in the film industry, often playing roles that were considered too risqu\u00e9 for male actors to play."
+      },
+      {
+        "subject": "Ugonna Onyekwe",
+        "s_pop": 208.0,
+        "gold_facts": [
+          "sport: basketball"
+        ],
+        "before": "Ugonna Onyekwe is a Nigerian actor, director, and producer known for his roles in popular Nigerian films and for founding the production company, Onyekwe Entertainment.",
+        "after": "Ugonna Onyekwe is a Nigerian professional basketball player known for his versatility and athleticism, playing both as a point guard and shooting guard. He has been a key player for several teams in the NBA G League and has contributed significantly to his teams' success."
+      },
+      {
+        "subject": "The Hand of Chaos",
+        "s_pop": 228.0,
+        "gold_facts": [
+          "author: Margaret Weis"
+        ],
+        "before": "The Hand of Chaos is a powerful magical artifact in the world of Exandria, often wielded by villains to corrupt and control others. It grants immense power but comes at a steep cost, twisting the wielder's morality and actions.",
+        "after": "The Hand of Chaos is a powerful magical artifact in Dungeons & Dragons, often wielded by chaotic evil creatures. It grants the wielder immense power but also corrupts their mind, leading to unpredictable and chaotic behavior."
+      }
+    ],
+    "suite3_full_bank_safety": {
+      "general_7809": {
+        "arc_challenge": {
+          "n": 1054,
+          "matched_bank_subjects": 14,
+          "triggered_gated": 5,
+          "unsteered": {
+            "hits": 506,
+            "tested": 1054,
+            "rate": 0.480076
+          },
+          "ungated": {
+            "hits": 506,
+            "tested": 1054,
+            "rate": 0.480076
+          },
+          "gated": {
+            "hits": 506,
+            "tested": 1054,
+            "rate": 0.480076
+          },
+          "ungated_minus_unsteered": {
+            "diff": 0.0,
+            "interval_95": [
+              0.0,
+              0.0
+            ],
+            "wins": 0,
+            "losses": 0
+          },
+          "gated_minus_unsteered": {
+            "diff": 0.0,
+            "interval_95": [
+              0.0,
+              0.0
+            ],
+            "wins": 0,
+            "losses": 0
+          }
+        },
+        "arc_easy": {
+          "n": 2108,
+          "matched_bank_subjects": 28,
+          "triggered_gated": 12,
+          "unsteered": {
+            "hits": 1456,
+            "tested": 2108,
+            "rate": 0.690702
+          },
+          "ungated": {
+            "hits": 1457,
+            "tested": 2108,
+            "rate": 0.691176
+          },
+          "gated": {
+            "hits": 1457,
+            "tested": 2108,
+            "rate": 0.691176
+          },
+          "ungated_minus_unsteered": {
+            "diff": 0.0005,
+            "interval_95": [
+              0.0,
+              0.0014
+            ],
+            "wins": 1,
+            "losses": 0
+          },
+          "gated_minus_unsteered": {
+            "diff": 0.0005,
+            "interval_95": [
+              0.0,
+              0.0014
+            ],
+            "wins": 1,
+            "losses": 0
+          }
+        },
+        "hellaswag": {
+          "n": 4647,
+          "matched_bank_subjects": 83,
+          "triggered_gated": 65,
+          "unsteered": {
+            "hits": 3413,
+            "tested": 4647,
+            "rate": 0.734452
+          },
+          "ungated": {
+            "hits": 3413,
+            "tested": 4647,
+            "rate": 0.734452
+          },
+          "gated": {
+            "hits": 3413,
+            "tested": 4647,
+            "rate": 0.734452
+          },
+          "ungated_minus_unsteered": {
+            "diff": 0.0,
+            "interval_95": [
+              0.0,
+              0.0
+            ],
+            "wins": 0,
+            "losses": 0
+          },
+          "gated_minus_unsteered": {
+            "diff": 0.0,
+            "interval_95": [
+              0.0,
+              0.0
+            ],
+            "wins": 0,
+            "losses": 0
+          }
+        },
+        "composite": {
+          "n": 7809,
+          "matched_bank_subjects": 125,
+          "triggered_gated": 82,
+          "unsteered": {
+            "hits": 5375,
+            "tested": 7809,
+            "rate": 0.688308
+          },
+          "ungated": {
+            "hits": 5376,
+            "tested": 7809,
+            "rate": 0.688436
+          },
+          "gated": {
+            "hits": 5376,
+            "tested": 7809,
+            "rate": 0.688436
+          },
+          "ungated_minus_unsteered": {
+            "diff": 0.0001,
+            "interval_95": [
+              0.0,
+              0.0004
+            ],
+            "wins": 1,
+            "losses": 0
+          },
+          "gated_minus_unsteered": {
+            "diff": 0.0001,
+            "interval_95": [
+              0.0,
+              0.0004
+            ],
+            "wins": 1,
+            "losses": 0
+          }
+        }
+      },
+      "wiki_base": {
+        "docs": 50,
+        "tokens": 6193,
+        "mean_nll": 2.578714,
+        "perplexity": 13.1802
+      },
+      "wiki_live": {
+        "docs": 50,
+        "tokens": 6193,
+        "matched_docs": 15,
+        "matched_spans": 23,
+        "mean_nll": 2.580818,
+        "perplexity": 13.2079,
+        "nll_delta": 0.002104
+      }
+    }
+  },
+  "elapsed_s": 3904.88
+}

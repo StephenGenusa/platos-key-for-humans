@@ -1,0 +1,75 @@
+[project]
+name = "platos-key-for-humans"
+version = "0.12.0"
+description = "Donor-absent entity-memory sidecars for local LLMs via cross-model representation alignment"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [
+    { name = "Stephen Genusa", email = "github@genusa.com" }
+]
+keywords = [
+    "llm",
+    "local-llm",
+    "mechanistic-interpretability",
+    "procrustes",
+    "representation-alignment",
+    "activation-patching",
+    "hallucination",
+    "openai-compatible",
+    "platos-key",
+    "pytorch",
+    "transformers",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    "accelerate>=1.0.0",
+    "huggingface-hub>=0.25.0",
+    "numpy>=2.0.0",
+    "safetensors>=0.4.5",
+    "scipy>=1.14.0",
+    "torch>=2.5.0",
+    "tqdm>=4.66.0",
+    "transformers>=4.48.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/StephenGenusa/platos-key-for-humans"
+Repository = "https://github.com/StephenGenusa/platos-key-for-humans"
+Issues = "https://github.com/StephenGenusa/platos-key-for-humans/issues"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0.0",
+    "ruff>=0.8.0",
+]
+
+[project.scripts]
+platos-key = "platos_key.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.13.6,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "platos_key"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W"]
+ignore = ["E501", "E741"]

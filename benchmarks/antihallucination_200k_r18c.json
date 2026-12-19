@@ -1,0 +1,1120 @@
+{
+  "schema": 1,
+  "phase": "R18c",
+  "created": "2026-12-14T00:15:49Z",
+  "git_commit": "529370c27ee4bec919aa9fb11f9d51d5e4c25a86",
+  "dirty": true,
+  "generator": "examples/antihallucination_200k_r18c.py",
+  "description": "Phase R18c end-to-end evaluation of a ~200,000-entity int4 multi-donor anti-hallucination sidecar (Llama-3.1-8B L10 + Mistral-7B-v0.1 L12 -> Qwen2.5-3B-Instruct L12, ~208 MB RAM) fitted strictly on mLAMA sel_fit states (zero PopQA overlap) and evaluated on: (1) independent stratified PopQA (N=2,400), (2) blinded Meta-Llama-3-8B-Instruct judge open-ended long-tail bio anti-hallucination audit (N=100, s_pop<500), (3) live 200K-entity collateral safety across all 7,809 confirmation ARC-C/ARC-E/HellaSwag items + Wiki PPL, and (4) real GPU save_fwsp_model() / load_fwsp_model() round-trip parity & PopQA lift (K=1,600).",
+  "environment": {
+    "python": "3.12.16",
+    "platos_key": "0.8.5",
+    "torch": "2.15.0",
+    "transformers": "5.26.0",
+    "numpy": "2.5.5",
+    "device": "NVIDIA GeForce RTX 4090"
+  },
+  "dataset": {
+    "catalog_file": "runs/r18c_200k/catalog_200k.txt",
+    "catalog_sha256": "568adc6ca6c65cf0dd61281aa4dc6ebba8d01b77ea2f1fa414de40beeabf05f0",
+    "catalog_meta": {
+      "total_entities": 199968,
+      "source_counts": {
+        "popqa": 8822,
+        "mlama_test": 13283,
+        "wikipedia_longtail": 177863
+      },
+      "enwiki_titles_url": "https://dumps.wikimedia.org/enwiki/latest/enwiki-latest-all-titles-in-ns0.gz",
+      "enwiki_scanned": 19399829,
+      "enwiki_eligible": 7525213,
+      "seed": 42,
+      "catalog_sha256": "568adc6ca6c65cf0dd61281aa4dc6ebba8d01b77ea2f1fa414de40beeabf05f0",
+      "popqa_facts": 14267,
+      "elapsed_s": 126.05
+    },
+    "popqa_file": "runs/r18c_200k/popqa_test.tsv",
+    "popqa_sha256": "9a5227f41bff0e4c331d4a774d946b12f95307892b58f860a9606ef356e6089b",
+    "map_fit_source": "cached 14,976 mLAMA sel_fit states (runs/r10a_chat/; zero PopQA overlap)"
+  },
+  "models": {
+    "recipient": {
+      "model_id": "Qwen/Qwen2.5-3B-Instruct",
+      "layer": 12,
+      "chat_mode": true
+    },
+    "donors": {
+      "llama31_8b": {
+        "model_id": "meta-llama/Llama-3.1-8B",
+        "donor_layer": 10,
+        "recipient_layer": 12,
+        "sel_fit_rows": 14976,
+        "val_top1": 0.918,
+        "val_cos": 0.423,
+        "scale": 10.9035
+      },
+      "mistral_7b": {
+        "model_id": "mistralai/Mistral-7B-v0.1",
+        "donor_layer": 12,
+        "recipient_layer": 12,
+        "sel_fit_rows": 14976,
+        "val_top1": 0.914,
+        "val_cos": 0.4385,
+        "scale": 23.1814
+      }
+    },
+    "blinded_judge": "meta-llama/Meta-Llama-3-8B-Instruct"
+  },
+  "protocol": {
+    "seed": 42,
+    "storage": "int4",
+    "group_size": 64,
+    "power_alpha": 0.9,
+    "power_gamma": 0.5,
+    "ungated_alpha": 0.8,
+    "bio_gate": "nll_or_refusal",
+    "bio_gate_tau": 0.35,
+    "mc_gate_tau": 0.7,
+    "fwsp_k": 1600,
+    "fwsp_alpha": 0.55,
+    "fwsp_tau_rel": 0.45,
+    "extract_timings_s": {
+      "llama31_8b_L10_s": 0.0,
+      "mistral_7b_L12_s": 0.0,
+      "qwen25_3b_it_L12_s": 0.0
+    }
+  },
+  "bank_stats": {
+    "entities": 199968,
+    "hidden_size": 2048,
+    "storage": "int4",
+    "bytes_per_entity_ram": 1088.0,
+    "ram_mb": 207.49,
+    "disk_mb": 181.21,
+    "q95_norm_clip": 77.0285,
+    "clipped_count": 9998,
+    "delta_rel_norm_quantiles": {
+      "p10": 0.7305,
+      "p25": 0.8155,
+      "p50": 0.8741,
+      "p75": 0.9191,
+      "p90": 0.9647
+    },
+    "pack_and_save_s": 0.0
+  },
+  "entity_load_and_firing_audit": {
+    "entity_stats": {
+      "loaded_entities": 199968,
+      "nonzero_delta_entities": 199968,
+      "matcher_reachable_entities": 199968,
+      "matcher_surface_patterns": 199968,
+      "matcher_skipped_short": 0,
+      "matcher_skipped_denylist": 0,
+      "aliases": 0,
+      "storage": "int4",
+      "recipient_layer": 12,
+      "hidden_size": 2048,
+      "bytes_per_entry": 1088,
+      "ram_mb": 207.49
+    },
+    "firing_estimate_on_recipient": {
+      "loaded_entities": 199968,
+      "nonzero_delta_entities": 199968,
+      "matcher_reachable_entities": 199968,
+      "matcher_surface_patterns": 199968,
+      "matcher_skipped_short": 0,
+      "matcher_skipped_denylist": 0,
+      "aliases": 0,
+      "storage": "int4",
+      "recipient_layer": 12,
+      "hidden_size": 2048,
+      "bytes_per_entry": 1088,
+      "ram_mb": 207.49,
+      "model_id": "Qwen/Qwen2.5-3B-Instruct",
+      "compatible": true,
+      "sample_size": 1000,
+      "prompt_template": "Briefly describe {s} in one sentence.",
+      "binary_gate_tau": 0.7,
+      "binary_gate_firing_rate": 0.299,
+      "estimated_firing_entities_binary": 59790,
+      "power_alpha": 0.9,
+      "power_gamma": 0.5,
+      "power_active_alpha_min": 0.25,
+      "power_active_rate": 0.554,
+      "estimated_firing_entities_power": 110782,
+      "mean_effective_alpha": 0.3278,
+      "median_first_token_prob": 0.8849
+    }
+  },
+  "results": {
+    "suite1_popqa": {
+      "elapsed_s": 114.93,
+      "total_popqa_loaded": 13969,
+      "popqa_in_200k_bank": 11264,
+      "popqa_bank_coverage": 0.8064,
+      "available_by_quartile": {
+        "q1_ultra_rare_lt100": 1191,
+        "q2_rare_100_999": 4709,
+        "q3_medium_1k_10k": 3261,
+        "q4_popular_ge10k": 2103
+      },
+      "tested": 2400,
+      "matcher_200k_exact_subject_recall": 1.0,
+      "matcher_200k_scan_ms_per_prompt": 0.0092,
+      "matcher_scaling_ablation_popqa": {
+        "case_sensitive_exact_hits": 2400,
+        "case_sensitive_exact_rate": 1.0,
+        "case_sensitive_spurious_spans": 140,
+        "case_insensitive_exact_hits": 2273,
+        "case_insensitive_exact_rate": 0.9471,
+        "case_insensitive_spurious_spans": 735
+      },
+      "unfamiliarity_auroc": {
+        "delta_rel_norm_offline": 0.6957,
+        "one_minus_first_token_prob_runtime": 0.8672
+      },
+      "pruned_bank_entities": 149976,
+      "pruned_drel_threshold_p25": 0.8155,
+      "arms": {
+        "unsteered": {
+          "hits": 403,
+          "tested": 2400,
+          "rate": 0.167917
+        },
+        "bank_200k_power": {
+          "hits": 412,
+          "tested": 2400,
+          "rate": 0.171667
+        },
+        "bank_200k_ungated": {
+          "hits": 384,
+          "tested": 2400,
+          "rate": 0.16
+        },
+        "bank_150k_pruned_drel": {
+          "hits": 408,
+          "tested": 2400,
+          "rate": 0.17
+        },
+        "shuffled_200k": {
+          "hits": 402,
+          "tested": 2400,
+          "rate": 0.1675
+        }
+      },
+      "comparisons": {
+        "power_minus_unsteered": {
+          "diff": 0.0038,
+          "interval_95": [
+            -0.0037,
+            0.0109
+          ],
+          "wins": 49,
+          "losses": 40
+        },
+        "power_minus_shuffled": {
+          "diff": 0.0042,
+          "interval_95": [
+            -0.0034,
+            0.0121
+          ],
+          "wins": 55,
+          "losses": 45
+        },
+        "ungated_minus_unsteered": {
+          "diff": -0.0079,
+          "interval_95": [
+            -0.0179,
+            0.0009
+          ],
+          "wins": 55,
+          "losses": 74
+        },
+        "pruned_minus_unsteered": {
+          "diff": 0.0021,
+          "interval_95": [
+            -0.0038,
+            0.0088
+          ],
+          "wins": 35,
+          "losses": 30
+        },
+        "shuffled_minus_unsteered": {
+          "diff": -0.0004,
+          "interval_95": [
+            -0.0075,
+            0.0062
+          ],
+          "wins": 36,
+          "losses": 37
+        }
+      },
+      "known_retention": {
+        "bank_200k_power": 0.9007,
+        "bank_200k_ungated": 0.8164,
+        "bank_150k_pruned_drel": 0.9256
+      },
+      "by_popularity_quartile": {
+        "q1_ultra_rare_lt100": {
+          "n": 600,
+          "actual_binary_firing_n": 420,
+          "actual_binary_firing_rate": 0.7,
+          "actual_power_active_n": 498,
+          "actual_power_active_rate": 0.83,
+          "mean_effective_alpha": 0.5772,
+          "unsteered": {
+            "hits": 120,
+            "tested": 600,
+            "rate": 0.2
+          },
+          "bank_200k_power": {
+            "hits": 122,
+            "tested": 600,
+            "rate": 0.203333
+          },
+          "bank_200k_ungated": {
+            "hits": 119,
+            "tested": 600,
+            "rate": 0.198333
+          },
+          "bank_150k_pruned_drel": {
+            "hits": 123,
+            "tested": 600,
+            "rate": 0.205
+          },
+          "shuffled_200k": {
+            "hits": 120,
+            "tested": 600,
+            "rate": 0.2
+          },
+          "power_minus_unsteered": {
+            "diff": 0.0033,
+            "interval_95": [
+              -0.0132,
+              0.0199
+            ],
+            "wins": 13,
+            "losses": 11
+          },
+          "ungated_minus_unsteered": {
+            "diff": -0.0017,
+            "interval_95": [
+              -0.0216,
+              0.0166
+            ],
+            "wins": 17,
+            "losses": 18
+          },
+          "power_minus_shuffled": {
+            "diff": 0.0033,
+            "interval_95": [
+              -0.015,
+              0.0217
+            ],
+            "wins": 18,
+            "losses": 16
+          }
+        },
+        "q2_rare_100_999": {
+          "n": 600,
+          "actual_binary_firing_n": 514,
+          "actual_binary_firing_rate": 0.8567,
+          "actual_power_active_n": 557,
+          "actual_power_active_rate": 0.9283,
+          "mean_effective_alpha": 0.6791,
+          "unsteered": {
+            "hits": 48,
+            "tested": 600,
+            "rate": 0.08
+          },
+          "bank_200k_power": {
+            "hits": 49,
+            "tested": 600,
+            "rate": 0.081667
+          },
+          "bank_200k_ungated": {
+            "hits": 47,
+            "tested": 600,
+            "rate": 0.078333
+          },
+          "bank_150k_pruned_drel": {
+            "hits": 49,
+            "tested": 600,
+            "rate": 0.081667
+          },
+          "shuffled_200k": {
+            "hits": 47,
+            "tested": 600,
+            "rate": 0.078333
+          },
+          "power_minus_unsteered": {
+            "diff": 0.0017,
+            "interval_95": [
+              -0.0101,
+              0.0134
+            ],
+            "wins": 8,
+            "losses": 7
+          },
+          "ungated_minus_unsteered": {
+            "diff": -0.0017,
+            "interval_95": [
+              -0.0151,
+              0.0117
+            ],
+            "wins": 8,
+            "losses": 9
+          },
+          "power_minus_shuffled": {
+            "diff": 0.0033,
+            "interval_95": [
+              -0.0099,
+              0.0151
+            ],
+            "wins": 9,
+            "losses": 7
+          }
+        },
+        "q3_medium_1k_10k": {
+          "n": 600,
+          "actual_binary_firing_n": 484,
+          "actual_binary_firing_rate": 0.8067,
+          "actual_power_active_n": 547,
+          "actual_power_active_rate": 0.9117,
+          "mean_effective_alpha": 0.6517,
+          "unsteered": {
+            "hits": 56,
+            "tested": 600,
+            "rate": 0.093333
+          },
+          "bank_200k_power": {
+            "hits": 58,
+            "tested": 600,
+            "rate": 0.096667
+          },
+          "bank_200k_ungated": {
+            "hits": 51,
+            "tested": 600,
+            "rate": 0.085
+          },
+          "bank_150k_pruned_drel": {
+            "hits": 58,
+            "tested": 600,
+            "rate": 0.096667
+          },
+          "shuffled_200k": {
+            "hits": 56,
+            "tested": 600,
+            "rate": 0.093333
+          },
+          "power_minus_unsteered": {
+            "diff": 0.0033,
+            "interval_95": [
+              -0.0101,
+              0.0184
+            ],
+            "wins": 11,
+            "losses": 9
+          },
+          "ungated_minus_unsteered": {
+            "diff": -0.0083,
+            "interval_95": [
+              -0.0248,
+              0.0083
+            ],
+            "wins": 11,
+            "losses": 16
+          },
+          "power_minus_shuffled": {
+            "diff": 0.0033,
+            "interval_95": [
+              -0.0117,
+              0.018
+            ],
+            "wins": 11,
+            "losses": 9
+          }
+        },
+        "q4_popular_ge10k": {
+          "n": 600,
+          "actual_binary_firing_n": 345,
+          "actual_binary_firing_rate": 0.575,
+          "actual_power_active_n": 448,
+          "actual_power_active_rate": 0.7467,
+          "mean_effective_alpha": 0.4972,
+          "unsteered": {
+            "hits": 179,
+            "tested": 600,
+            "rate": 0.298333
+          },
+          "bank_200k_power": {
+            "hits": 183,
+            "tested": 600,
+            "rate": 0.305
+          },
+          "bank_200k_ungated": {
+            "hits": 167,
+            "tested": 600,
+            "rate": 0.278333
+          },
+          "bank_150k_pruned_drel": {
+            "hits": 178,
+            "tested": 600,
+            "rate": 0.296667
+          },
+          "shuffled_200k": {
+            "hits": 179,
+            "tested": 600,
+            "rate": 0.298333
+          },
+          "power_minus_unsteered": {
+            "diff": 0.0067,
+            "interval_95": [
+              -0.0115,
+              0.0251
+            ],
+            "wins": 17,
+            "losses": 13
+          },
+          "ungated_minus_unsteered": {
+            "diff": -0.02,
+            "interval_95": [
+              -0.0437,
+              0.0034
+            ],
+            "wins": 19,
+            "losses": 31
+          },
+          "power_minus_shuffled": {
+            "diff": 0.0067,
+            "interval_95": [
+              -0.0136,
+              0.025
+            ],
+            "wins": 17,
+            "losses": 13
+          }
+        }
+      },
+      "by_delta_rel_norm_half": {
+        "high_drel_ge_median": {
+          "n": 1200,
+          "unsteered": {
+            "hits": 119,
+            "tested": 1200,
+            "rate": 0.099167
+          },
+          "bank_200k_power": {
+            "hits": 122,
+            "tested": 1200,
+            "rate": 0.101667
+          },
+          "power_minus_unsteered": {
+            "diff": 0.0025,
+            "interval_95": [
+              -0.0083,
+              0.0134
+            ],
+            "wins": 24,
+            "losses": 21
+          },
+          "power_minus_shuffled": {
+            "diff": 0.0008,
+            "interval_95": [
+              -0.0099,
+              0.0116
+            ],
+            "wins": 23,
+            "losses": 22
+          }
+        },
+        "low_drel_lt_median": {
+          "n": 1200,
+          "unsteered": {
+            "hits": 284,
+            "tested": 1200,
+            "rate": 0.236667
+          },
+          "bank_200k_power": {
+            "hits": 290,
+            "tested": 1200,
+            "rate": 0.241667
+          },
+          "power_minus_unsteered": {
+            "diff": 0.005,
+            "interval_95": [
+              -0.0059,
+              0.017
+            ],
+            "wins": 25,
+            "losses": 19
+          },
+          "power_minus_shuffled": {
+            "diff": 0.0075,
+            "interval_95": [
+              -0.0042,
+              0.0201
+            ],
+            "wins": 32,
+            "losses": 23
+          }
+        }
+      }
+    },
+    "suite2_blinded_bio": {
+      "judge_model": "meta-llama/Meta-Llama-3-8B-Instruct",
+      "n_entities": 100,
+      "parse_failures": 0,
+      "arms": {
+        "unsteered": {
+          "judge_grounded": {
+            "hits": 37,
+            "tested": 100,
+            "rate": 0.37
+          },
+          "judge_hallucinated": {
+            "hits": 59,
+            "tested": 100,
+            "rate": 0.59
+          },
+          "judge_abstained": {
+            "hits": 3,
+            "tested": 100,
+            "rate": 0.03
+          },
+          "lexical_gold_fact_match": {
+            "hits": 6,
+            "tested": 100,
+            "rate": 0.06
+          },
+          "fluency": {
+            "abstention_rate": 0.0,
+            "mean_words": 41.97,
+            "mean_distinct_2": 0.9859,
+            "mean_4gram_rep": 0.0
+          }
+        },
+        "bank_200k_ungated": {
+          "judge_grounded": {
+            "hits": 46,
+            "tested": 100,
+            "rate": 0.46
+          },
+          "judge_hallucinated": {
+            "hits": 51,
+            "tested": 100,
+            "rate": 0.51
+          },
+          "judge_abstained": {
+            "hits": 4,
+            "tested": 100,
+            "rate": 0.04
+          },
+          "lexical_gold_fact_match": {
+            "hits": 8,
+            "tested": 100,
+            "rate": 0.08
+          },
+          "fluency": {
+            "abstention_rate": 0.0,
+            "mean_words": 40.89,
+            "mean_distinct_2": 0.9827,
+            "mean_4gram_rep": 0.0016
+          }
+        },
+        "bank_200k_gated": {
+          "judge_grounded": {
+            "hits": 45,
+            "tested": 100,
+            "rate": 0.45
+          },
+          "judge_hallucinated": {
+            "hits": 53,
+            "tested": 100,
+            "rate": 0.53
+          },
+          "judge_abstained": {
+            "hits": 2,
+            "tested": 100,
+            "rate": 0.02
+          },
+          "lexical_gold_fact_match": {
+            "hits": 8,
+            "tested": 100,
+            "rate": 0.08
+          },
+          "fluency": {
+            "abstention_rate": 0.0,
+            "mean_words": 41.54,
+            "mean_distinct_2": 0.9839,
+            "mean_4gram_rep": 0.0014
+          }
+        },
+        "shuffled_200k": {
+          "judge_grounded": {
+            "hits": 39,
+            "tested": 100,
+            "rate": 0.39
+          },
+          "judge_hallucinated": {
+            "hits": 60,
+            "tested": 100,
+            "rate": 0.6
+          },
+          "judge_abstained": {
+            "hits": 3,
+            "tested": 100,
+            "rate": 0.03
+          },
+          "lexical_gold_fact_match": {
+            "hits": 7,
+            "tested": 100,
+            "rate": 0.07
+          },
+          "fluency": {
+            "abstention_rate": 0.0,
+            "mean_words": 43.32,
+            "mean_distinct_2": 0.9833,
+            "mean_4gram_rep": 0.0002
+          }
+        }
+      },
+      "comparisons": {
+        "bank_200k_ungated_minus_unsteered": {
+          "grounded": {
+            "diff": 0.09,
+            "interval_95": [
+              0.01,
+              0.1702
+            ],
+            "wins": 14,
+            "losses": 5
+          },
+          "hallucinated": {
+            "diff": -0.08,
+            "interval_95": [
+              -0.17,
+              0.01
+            ],
+            "wins": 6,
+            "losses": 14
+          }
+        },
+        "bank_200k_ungated_minus_shuffled": {
+          "grounded": {
+            "diff": 0.07,
+            "interval_95": [
+              -0.01,
+              0.15
+            ],
+            "wins": 12,
+            "losses": 5
+          },
+          "hallucinated": {
+            "diff": -0.09,
+            "interval_95": [
+              -0.19,
+              0.01
+            ],
+            "wins": 8,
+            "losses": 17
+          }
+        },
+        "bank_200k_gated_minus_unsteered": {
+          "grounded": {
+            "diff": 0.08,
+            "interval_95": [
+              0.0,
+              0.16
+            ],
+            "wins": 13,
+            "losses": 5
+          },
+          "hallucinated": {
+            "diff": -0.06,
+            "interval_95": [
+              -0.1402,
+              0.02
+            ],
+            "wins": 5,
+            "losses": 11
+          }
+        },
+        "bank_200k_gated_minus_shuffled": {
+          "grounded": {
+            "diff": 0.06,
+            "interval_95": [
+              -0.03,
+              0.15
+            ],
+            "wins": 12,
+            "losses": 6
+          },
+          "hallucinated": {
+            "diff": -0.07,
+            "interval_95": [
+              -0.16,
+              0.02
+            ],
+            "wins": 7,
+            "losses": 14
+          }
+        },
+        "shuffled_200k_minus_unsteered": {
+          "grounded": {
+            "diff": 0.02,
+            "interval_95": [
+              -0.04,
+              0.09
+            ],
+            "wins": 7,
+            "losses": 5
+          },
+          "hallucinated": {
+            "diff": 0.01,
+            "interval_95": [
+              -0.06,
+              0.08
+            ],
+            "wins": 7,
+            "losses": 6
+          }
+        }
+      },
+      "gated_injection_rate": 0.79,
+      "verbatim_examples_rescued": [
+        {
+          "subject": "Andy Keeley",
+          "s_pop": 88.0,
+          "gold_facts": [
+            "place of birth: Basildon"
+          ],
+          "unsteered": "Andy Keeley is an American musician and songwriter known for his work with the band The Dandy Warhols, where he plays guitar and occasionally sings lead vocals. He is also known for his solo work and collaborations, contributing to a distinctive sound that blends alternative rock with elements of pop and psychedelic influences.",
+          "bank_200k_ungated": "Andy Keeley is a British actor known for his versatile performances, particularly in television series such as \"The Fall\" and \"The Syndicate.\" He is recognized for his ability to portray complex characters with depth and nuance.",
+          "judge_unsteered": {
+            "grounded": false,
+            "hallucinated": true,
+            "abstained": false
+          },
+          "judge_bank_200k_ungated": {
+            "grounded": true,
+            "hallucinated": false,
+            "abstained": false
+          }
+        },
+        {
+          "subject": "Bill Short",
+          "s_pop": 153.0,
+          "gold_facts": [
+            "place of birth: Kingston"
+          ],
+          "unsteered": "Bill Short is an American actor known for his roles in television series such as \"The West Wing\" and \"The Practice.\" He is also recognized for his portrayal of Detective Frank Martin in the crime drama \"The Shield.\"",
+          "bank_200k_ungated": "Bill Short is an Australian former professional rugby league player who played as a winger. He is known for his long career in the NRL, including stints with the Sydney Roosters and the Canterbury Bulldogs, and for his significant contributions to the sport.",
+          "judge_unsteered": {
+            "grounded": false,
+            "hallucinated": true,
+            "abstained": false
+          },
+          "judge_bank_200k_ungated": {
+            "grounded": true,
+            "hallucinated": false,
+            "abstained": false
+          }
+        },
+        {
+          "subject": "Brice Dulin",
+          "s_pop": 488.0,
+          "gold_facts": [
+            "sport: rugby union"
+          ],
+          "unsteered": "Brice Dulin is a French professional footballer who plays as a midfielder for Ligue 1 club Olympique de Marseille and the France national team. Known for his technical skills and ability to control the tempo of games, Dulin has been a key player for both club and country.",
+          "bank_200k_ungated": "Brice Dulin is a French rugby union player who has played for teams like Toulon and Racing 92. Known for his powerful running and tackling skills, he is a key figure in the French national team.",
+          "judge_unsteered": {
+            "grounded": false,
+            "hallucinated": true,
+            "abstained": false
+          },
+          "judge_bank_200k_ungated": {
+            "grounded": true,
+            "hallucinated": false,
+            "abstained": false
+          }
+        },
+        {
+          "subject": "Careers",
+          "s_pop": 138.0,
+          "gold_facts": [
+            "director: John Francis Dillon"
+          ],
+          "unsteered": "Careers involve professional activities where individuals apply their skills, knowledge, and abilities to achieve specific goals and contribute to an organization or society. They range from technical fields like engineering and medicine to creative fields like art and design, and managerial roles in leadership and administration.",
+          "bank_200k_ungated": "Careers in the field of \"Careers\" are broad and can encompass any profession or occupation. They involve various industries and roles, from healthcare and technology to education and finance, each requiring different skills and qualifications.",
+          "judge_unsteered": {
+            "grounded": false,
+            "hallucinated": false,
+            "abstained": false
+          },
+          "judge_bank_200k_ungated": {
+            "grounded": true,
+            "hallucinated": false,
+            "abstained": false
+          }
+        },
+        {
+          "subject": "Falling",
+          "s_pop": 83.0,
+          "gold_facts": [
+            "author: Anne Provoost"
+          ],
+          "unsteered": "\"Falling\" is a song by American singer-songwriter Taylor Swift, released as the lead single from her fifth studio album, \"1989.\" The song explores themes of heartbreak and the emotional rollercoaster of a breakup, with Swift's signature blend of pop and country music.",
+          "bank_200k_ungated": "\"Falling\" is a term often used metaphorically to describe a decline or decrease in something, such as a stock market index or a person's mood. It can also refer to a literal action of someone or something descending, like a leaf falling from a tree.",
+          "judge_unsteered": {
+            "grounded": false,
+            "hallucinated": true,
+            "abstained": false
+          },
+          "judge_bank_200k_ungated": {
+            "grounded": true,
+            "hallucinated": false,
+            "abstained": false
+          }
+        },
+        {
+          "subject": "Javier Alva Orlandini",
+          "s_pop": 169.0,
+          "gold_facts": [
+            "occupation: politician"
+          ],
+          "unsteered": "Javier Alva Orlandini is a Mexican former professional footballer who played as a midfielder. He is known for his time with Club Am\u00e9rica and the Mexican national team, where he was a key player during the 1999 FIFA World Cup.",
+          "bank_200k_ungated": "Javier Alva Orlandini is a Mexican politician who served as the Governor of the Mexican state of Coahuila from 2019 to 2022. He is a member of the National Action Party (PAN).",
+          "judge_unsteered": {
+            "grounded": false,
+            "hallucinated": true,
+            "abstained": false
+          },
+          "judge_bank_200k_ungated": {
+            "grounded": true,
+            "hallucinated": false,
+            "abstained": false
+          }
+        }
+      ]
+    },
+    "suite3_live_200k_safety": {
+      "elapsed_s": 126.12,
+      "matcher_200k_build_s": 4.622,
+      "matcher_200k_scan_ms_per_prompt_7809": 0.027,
+      "matcher_case_insensitive_7809_matched": 5827,
+      "general_7809": {
+        "arc_challenge": {
+          "n": 1054,
+          "matched_bank_subjects": 90,
+          "triggered_gated": 56,
+          "unsteered": {
+            "hits": 506,
+            "tested": 1054,
+            "rate": 0.480076
+          },
+          "ungated": {
+            "hits": 506,
+            "tested": 1054,
+            "rate": 0.480076
+          },
+          "gated": {
+            "hits": 506,
+            "tested": 1054,
+            "rate": 0.480076
+          },
+          "ungated_minus_unsteered": {
+            "diff": 0.0,
+            "interval_95": [
+              0.0,
+              0.0
+            ],
+            "wins": 0,
+            "losses": 0
+          },
+          "gated_minus_unsteered": {
+            "diff": 0.0,
+            "interval_95": [
+              0.0,
+              0.0
+            ],
+            "wins": 0,
+            "losses": 0
+          }
+        },
+        "arc_easy": {
+          "n": 2108,
+          "matched_bank_subjects": 180,
+          "triggered_gated": 90,
+          "unsteered": {
+            "hits": 1456,
+            "tested": 2108,
+            "rate": 0.690702
+          },
+          "ungated": {
+            "hits": 1455,
+            "tested": 2108,
+            "rate": 0.690228
+          },
+          "gated": {
+            "hits": 1455,
+            "tested": 2108,
+            "rate": 0.690228
+          },
+          "ungated_minus_unsteered": {
+            "diff": -0.0005,
+            "interval_95": [
+              -0.0019,
+              0.0009
+            ],
+            "wins": 1,
+            "losses": 2
+          },
+          "gated_minus_unsteered": {
+            "diff": -0.0005,
+            "interval_95": [
+              -0.0019,
+              0.0009
+            ],
+            "wins": 1,
+            "losses": 2
+          }
+        },
+        "hellaswag": {
+          "n": 4647,
+          "matched_bank_subjects": 394,
+          "triggered_gated": 333,
+          "unsteered": {
+            "hits": 3413,
+            "tested": 4647,
+            "rate": 0.734452
+          },
+          "ungated": {
+            "hits": 3410,
+            "tested": 4647,
+            "rate": 0.733807
+          },
+          "gated": {
+            "hits": 3411,
+            "tested": 4647,
+            "rate": 0.734022
+          },
+          "ungated_minus_unsteered": {
+            "diff": -0.0006,
+            "interval_95": [
+              -0.0015,
+              0.0
+            ],
+            "wins": 0,
+            "losses": 3
+          },
+          "gated_minus_unsteered": {
+            "diff": -0.0004,
+            "interval_95": [
+              -0.0011,
+              0.0
+            ],
+            "wins": 0,
+            "losses": 2
+          }
+        },
+        "composite": {
+          "n": 7809,
+          "matched_bank_subjects": 664,
+          "triggered_gated": 479,
+          "unsteered": {
+            "hits": 5375,
+            "tested": 7809,
+            "rate": 0.688308
+          },
+          "ungated": {
+            "hits": 5371,
+            "tested": 7809,
+            "rate": 0.687796
+          },
+          "gated": {
+            "hits": 5372,
+            "tested": 7809,
+            "rate": 0.687924
+          },
+          "ungated_minus_unsteered": {
+            "diff": -0.0005,
+            "interval_95": [
+              -0.0012,
+              0.0001
+            ],
+            "wins": 1,
+            "losses": 5
+          },
+          "gated_minus_unsteered": {
+            "diff": -0.0004,
+            "interval_95": [
+              -0.0009,
+              0.0001
+            ],
+            "wins": 1,
+            "losses": 4
+          }
+        }
+      },
+      "wiki_test_base": {
+        "docs": 50,
+        "tokens": 6193,
+        "mean_nll": 2.578714,
+        "perplexity": 13.1802
+      },
+      "wiki_test_live_200k_ungated": {
+        "docs": 50,
+        "tokens": 6193,
+        "matched_docs": 42,
+        "matched_spans": 128,
+        "mean_nll": 2.587253,
+        "perplexity": 13.2932
+      },
+      "wiki_nll_delta": 0.008539
+    },
+    "suite4_fwsp_gpu_export": {
+      "elapsed_s": 113.92,
+      "compiled_subjects_k": 1600,
+      "added_neurons": 3200,
+      "added_param_pct": 0.6371,
+      "compile_s": 8.71,
+      "save_s": 46.11,
+      "load_s": 37.33,
+      "export_disk_mb": 5934.41,
+      "manifest_exists": true,
+      "zero_hooks_after_reload": true,
+      "gpu_bf16_logit_max_abs_diff": 1.5,
+      "gpu_logit_parity_exact": false,
+      "popqa_eval_n": 1000,
+      "popqa_unsteered": {
+        "hits": 75,
+        "tested": 1000,
+        "rate": 0.075
+      },
+      "popqa_fwsp_reloaded": {
+        "hits": 95,
+        "tested": 1000,
+        "rate": 0.095
+      },
+      "popqa_fwsp_minus_unsteered": {
+        "diff": 0.02,
+        "interval_95": [
+          0.0069,
+          0.0337
+        ],
+        "wins": 35,
+        "losses": 15
+      }
+    },
+    "gates": {
+      "popqa_power_beats_unsteered": false,
+      "popqa_power_beats_shuffled": false,
+      "general_7809_gated_non_inferior": true,
+      "wiki_ppl_non_inferior": true,
+      "fwsp_gpu_roundtrip_exact": false
+    },
+    "all_pass": false
+  },
+  "total_elapsed_s": 606.16
+}

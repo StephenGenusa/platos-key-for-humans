@@ -1,0 +1,33 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+type: software
+title: "Plato's Key: Independent Replication and Procrustes Alignment Toolkit"
+abstract: "Independent open-source implementation and empirical replication of Hazy Research's Plato's Key: closed-form Procrustes alignment, 3-model chaining, PCA compression, multi-model GPA hubs, and activation patching across frozen language models."
+authors:
+  - family-names: Genusa
+    given-names: Stephen
+version: 0.8.5
+date-released: "2026-12-13"
+license: MIT
+repository-code: "https://github.com/StephenGenusa/platos-key-for-humans"
+url: "https://github.com/StephenGenusa/platos-key-for-humans"
+keywords:
+  - procrustes
+  - representation alignment
+  - interpretability
+  - large language models
+references:
+  - type: blog
+    title: "Plato's Key"
+    authors:
+      - family-names: Cheng
+        given-names: Vivien
+      - family-names: Liu
+        given-names: Jerry
+      - family-names: Yau
+        given-names: Morris
+      - family-names: Ré
+        given-names: Chris
+    year: 2026
+    month: 11
+    url: "https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key"

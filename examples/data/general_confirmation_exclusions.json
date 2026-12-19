@@ -1,0 +1,2394 @@
+{
+ "description": "Confirmation (test-half) general-ability items whose context or choices contain both the exact subject string and the exact gold answer string of a scored mLAMA English fact (selection or test half; plain case-sensitive substrings). Reported as a separate group, never gated. Owner's ruling of 2026-12-11. Written by examples/diagnostics/general_suite_provenance.py.",
+ "scored_subject_answer_pairs": 31288,
+ "counts": {
+  "arc_challenge": {
+   "before": 1113,
+   "excluded": 59,
+   "after": 1054
+  },
+  "arc_easy": {
+   "before": 2242,
+   "excluded": 134,
+   "after": 2108
+  },
+  "hellaswag": {
+   "before": 4927,
+   "excluded": 280,
+   "after": 4647
+  }
+ },
+ "exclude": {
+  "arc_challenge": [
+   {
+    "id": "Mercury_7233695",
+    "subject": "carbonate",
+    "answer": "carbon"
+   },
+   {
+    "id": "Mercury_7106908",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "Mercury_7143185",
+    "subject": "forest",
+    "answer": "tree"
+   },
+   {
+    "id": "Mercury_7082635",
+    "subject": "mass",
+    "answer": "force"
+   },
+   {
+    "id": "Mercury_7228165",
+    "subject": "taxon",
+    "answer": "organism"
+   },
+   {
+    "id": "MCAS_2008_5_5616",
+    "subject": "Boston",
+    "answer": "Massachusetts"
+   },
+   {
+    "id": "Mercury_7191153",
+    "subject": "ethanol",
+    "answer": "carbon"
+   },
+   {
+    "id": "Mercury_7044048",
+    "subject": "sulfur dioxide",
+    "answer": "sulfur"
+   },
+   {
+    "id": "Mercury_7182140",
+    "subject": "adenosine",
+    "answer": "carbon"
+   },
+   {
+    "id": "Mercury_LBS10002",
+    "subject": "experiment",
+    "answer": "science"
+   },
+   {
+    "id": "Mercury_7200848",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "Mercury_7069458",
+    "subject": "mass",
+    "answer": "force"
+   },
+   {
+    "id": "Mercury_7230300",
+    "subject": "hydrosphere",
+    "answer": "Earth"
+   },
+   {
+    "id": "Mercury_7041598",
+    "subject": "South Africa",
+    "answer": "Brazil"
+   },
+   {
+    "id": "TIMSS_2003_8_pg52",
+    "subject": "molecule",
+    "answer": "atom"
+   },
+   {
+    "id": "Mercury_7268188",
+    "subject": "organ system",
+    "answer": "organism"
+   },
+   {
+    "id": "NCEOGA_2013_5_1",
+    "subject": "mass",
+    "answer": "force"
+   },
+   {
+    "id": "Mercury_7196263",
+    "subject": "mass",
+    "answer": "force"
+   },
+   {
+    "id": "Mercury_186218",
+    "subject": "ammonia",
+    "answer": "hydrogen"
+   },
+   {
+    "id": "Mercury_SC_406042",
+    "subject": "forest",
+    "answer": "tree"
+   },
+   {
+    "id": "MCAS_1999_8_24",
+    "subject": "carnivore",
+    "answer": "organism"
+   },
+   {
+    "id": "NAEP_2005_4_S12+12",
+    "subject": "forest",
+    "answer": "tree"
+   },
+   {
+    "id": "MCAS_2006_9_22-v1",
+    "subject": "chemical bond",
+    "answer": "molecule"
+   },
+   {
+    "id": "Mercury_7218173",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "Mercury_7202160",
+    "subject": "Hawaii",
+    "answer": "Hawaiian"
+   },
+   {
+    "id": "MCAS_2004_9_1",
+    "subject": "mass",
+    "answer": "force"
+   },
+   {
+    "id": "ACTAAP_2009_7_14",
+    "subject": "iron oxide",
+    "answer": "iron"
+   },
+   {
+    "id": "Mercury_7122465",
+    "subject": "mass",
+    "answer": "force"
+   },
+   {
+    "id": "Mercury_7084210",
+    "subject": "organ system",
+    "answer": "organism"
+   },
+   {
+    "id": "Mercury_7075005",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "ACTAAP_2007_7_8",
+    "subject": "experiment",
+    "answer": "science"
+   },
+   {
+    "id": "Mercury_402363",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "Mercury_7181965",
+    "subject": "Asia",
+    "answer": "Africa"
+   },
+   {
+    "id": "Mercury_7230265",
+    "subject": "hydrosphere",
+    "answer": "Earth"
+   },
+   {
+    "id": "Mercury_7217105",
+    "subject": "mass",
+    "answer": "force"
+   },
+   {
+    "id": "Mercury_7188913",
+    "subject": "nebula",
+    "answer": "galaxy"
+   },
+   {
+    "id": "TAKS_2009_8_19",
+    "subject": "forest",
+    "answer": "tree"
+   },
+   {
+    "id": "MCAS_2006_9_13",
+    "subject": "molecule",
+    "answer": "atom"
+   },
+   {
+    "id": "Mercury_7222058",
+    "subject": "mass",
+    "answer": "force"
+   },
+   {
+    "id": "Mercury_7233748",
+    "subject": "hydrosphere",
+    "answer": "Earth"
+   },
+   {
+    "id": "Mercury_405142",
+    "subject": "forest",
+    "answer": "tree"
+   },
+   {
+    "id": "Mercury_7162925",
+    "subject": "mass",
+    "answer": "force"
+   },
+   {
+    "id": "Mercury_410719",
+    "subject": "mass",
+    "answer": "force"
+   },
+   {
+    "id": "MCAS_1999_4_2",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "MCAS_2008_8_5694",
+    "subject": "Northern Hemisphere",
+    "answer": "Earth"
+   },
+   {
+    "id": "Mercury_7008838",
+    "subject": "carbon monoxide",
+    "answer": "carbon"
+   },
+   {
+    "id": "Mercury_SC_401364",
+    "subject": "osmosis",
+    "answer": "diffusion"
+   },
+   {
+    "id": "MCAS_2006_9_22",
+    "subject": "mass",
+    "answer": "force"
+   },
+   {
+    "id": "MEAP_2005_8_40",
+    "subject": "molecule",
+    "answer": "atom"
+   },
+   {
+    "id": "Mercury_7217070",
+    "subject": "mass",
+    "answer": "force"
+   },
+   {
+    "id": "Mercury_7233555",
+    "subject": "lithosphere",
+    "answer": "Earth"
+   },
+   {
+    "id": "NAEP_2011_8_S11+2",
+    "subject": "molecule",
+    "answer": "atom"
+   },
+   {
+    "id": "Mercury_416582",
+    "subject": "gamete",
+    "answer": "cell"
+   },
+   {
+    "id": "Mercury_7145495",
+    "subject": "forest",
+    "answer": "tree"
+   },
+   {
+    "id": "Mercury_7027353",
+    "subject": "Dmitri Mendeleev",
+    "answer": "physics"
+   },
+   {
+    "id": "Mercury_7269203",
+    "subject": "fossil fuel",
+    "answer": "coal"
+   },
+   {
+    "id": "Mercury_402062",
+    "subject": "fossil fuel",
+    "answer": "coal"
+   },
+   {
+    "id": "Mercury_7219345",
+    "subject": "gamete",
+    "answer": "cell"
+   },
+   {
+    "id": "ACTAAP_2013_7_6",
+    "subject": "Antarctic",
+    "answer": "Earth"
+   }
+  ],
+  "arc_easy": [
+   {
+    "id": "Mercury_7013388",
+    "subject": "carbonate",
+    "answer": "carbon"
+   },
+   {
+    "id": "MEA_2016_8_8",
+    "subject": "forest",
+    "answer": "tree"
+   },
+   {
+    "id": "Mercury_412056",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "Mercury_7024168",
+    "subject": "hydrochloric acid",
+    "answer": "hydrogen"
+   },
+   {
+    "id": "NYSEDREGENTS_2016_4_21",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "MCAS_2010_5_11992",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "Mercury_7217788",
+    "subject": "carbon monoxide",
+    "answer": "carbon"
+   },
+   {
+    "id": "Mercury_7183645",
+    "subject": "nephron",
+    "answer": "kidney"
+   },
+   {
+    "id": "NYSEDREGENTS_2004_8_1",
+    "subject": "experiment",
+    "answer": "science"
+   },
+   {
+    "id": "Mercury_SC_405024",
+    "subject": "Northern Hemisphere",
+    "answer": "Earth"
+   },
+   {
+    "id": "CSZ_2004_5_CSZ10300",
+    "subject": "molecule",
+    "answer": "atom"
+   },
+   {
+    "id": "Mercury_7033618",
+    "subject": "nebula",
+    "answer": "galaxy"
+   },
+   {
+    "id": "Mercury_SC_401237",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "NYSEDREGENTS_2005_8_4",
+    "subject": "hydrosphere",
+    "answer": "Earth"
+   },
+   {
+    "id": "Mercury_SC_415072",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "MEA_2010_8_2-v1",
+    "subject": "organ system",
+    "answer": "organism"
+   },
+   {
+    "id": "NAEP_2009_8_S10+3",
+    "subject": "molecule",
+    "answer": "atom"
+   },
+   {
+    "id": "Mercury_7075075",
+    "subject": "research",
+    "answer": "science"
+   },
+   {
+    "id": "Mercury_7109480",
+    "subject": "molecule",
+    "answer": "atom"
+   },
+   {
+    "id": "TAKS_2009_8_2",
+    "subject": "sodium hydroxide",
+    "answer": "hydrogen"
+   },
+   {
+    "id": "Mercury_7222968",
+    "subject": "nebula",
+    "answer": "galaxy"
+   },
+   {
+    "id": "Mercury_7213605",
+    "subject": "odor",
+    "answer": "smell"
+   },
+   {
+    "id": "Mercury_7081218",
+    "subject": "mass",
+    "answer": "force"
+   },
+   {
+    "id": "MCAS_2004_8_9",
+    "subject": "molecule",
+    "answer": "atom"
+   },
+   {
+    "id": "Mercury_7203280",
+    "subject": "sulfur dioxide",
+    "answer": "sulfur"
+   },
+   {
+    "id": "Mercury_7042875",
+    "subject": "experiment",
+    "answer": "science"
+   },
+   {
+    "id": "Mercury_186358",
+    "subject": "Gregor Mendel",
+    "answer": "genetics"
+   },
+   {
+    "id": "Mercury_7137638",
+    "subject": "forest",
+    "answer": "tree"
+   },
+   {
+    "id": "MCAS_2008_8_5718",
+    "subject": "lithosphere",
+    "answer": "Earth"
+   },
+   {
+    "id": "Mercury_7207585",
+    "subject": "research",
+    "answer": "science"
+   },
+   {
+    "id": "Mercury_402571",
+    "subject": "carbonate",
+    "answer": "carbon"
+   },
+   {
+    "id": "Mercury_SC_405456",
+    "subject": "forest",
+    "answer": "tree"
+   },
+   {
+    "id": "Mercury_7188983",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "NAEP_2000_8_S21+1",
+    "subject": "forest",
+    "answer": "tree"
+   },
+   {
+    "id": "Mercury_7069440",
+    "subject": "mass",
+    "answer": "force"
+   },
+   {
+    "id": "NCEOGA_2013_5_S1",
+    "subject": "experiment",
+    "answer": "science"
+   },
+   {
+    "id": "Mercury_SC_400116",
+    "subject": "retina",
+    "answer": "eye"
+   },
+   {
+    "id": "TIMSS_1995_8_O15",
+    "subject": "molecule",
+    "answer": "atom"
+   },
+   {
+    "id": "Mercury_7248168",
+    "subject": "gamete",
+    "answer": "cell"
+   },
+   {
+    "id": "Mercury_7122868",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "Mercury_7015943",
+    "subject": "sulfur dioxide",
+    "answer": "sulfur"
+   },
+   {
+    "id": "Mercury_SC_405869",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "Mercury_7263603",
+    "subject": "organ system",
+    "answer": "organism"
+   },
+   {
+    "id": "VASoL_2010_3_29",
+    "subject": "forest",
+    "answer": "tree"
+   },
+   {
+    "id": "Mercury_7097878",
+    "subject": "hydrosphere",
+    "answer": "Earth"
+   },
+   {
+    "id": "Mercury_7223020",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "Mercury_7189350",
+    "subject": "glucose",
+    "answer": "hydrogen"
+   },
+   {
+    "id": "Mercury_SC_407724",
+    "subject": "hydrogen peroxide",
+    "answer": "hydrogen"
+   },
+   {
+    "id": "Mercury_SC_406050",
+    "subject": "water cycle",
+    "answer": "Precipitation"
+   },
+   {
+    "id": "Mercury_7219310",
+    "subject": "gamete",
+    "answer": "cell"
+   },
+   {
+    "id": "Mercury_7173793",
+    "subject": "sulfur dioxide",
+    "answer": "sulfur"
+   },
+   {
+    "id": "Mercury_400886",
+    "subject": "sodium hydroxide",
+    "answer": "hydrogen"
+   },
+   {
+    "id": "Mercury_7248115",
+    "subject": "interaction",
+    "answer": "communication"
+   },
+   {
+    "id": "Mercury_7072660",
+    "subject": "mass",
+    "answer": "force"
+   },
+   {
+    "id": "Mercury_SC_405994",
+    "subject": "forest",
+    "answer": "tree"
+   },
+   {
+    "id": "MCAS_2007_8_5159",
+    "subject": "carnivore",
+    "answer": "organism"
+   },
+   {
+    "id": "MCAS_2004_8_4",
+    "subject": "pizza",
+    "answer": "cheese"
+   },
+   {
+    "id": "Mercury_7283798",
+    "subject": "pandemic",
+    "answer": "epidemic"
+   },
+   {
+    "id": "NCEOGA_2013_5_31",
+    "subject": "mass",
+    "answer": "force"
+   },
+   {
+    "id": "MCAS_2003_8_32",
+    "subject": "gamete",
+    "answer": "cell"
+   },
+   {
+    "id": "Mercury_7007735",
+    "subject": "molecule",
+    "answer": "atom"
+   },
+   {
+    "id": "MCAS_2007_8_5188",
+    "subject": "molecule",
+    "answer": "atom"
+   },
+   {
+    "id": "Mercury_7097615",
+    "subject": "organ system",
+    "answer": "organism"
+   },
+   {
+    "id": "NYSEDREGENTS_2004_4_13",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "Mercury_188965",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "Mercury_7166933",
+    "subject": "nebula",
+    "answer": "galaxy"
+   },
+   {
+    "id": "Mercury_7058100",
+    "subject": "carnivore",
+    "answer": "organism"
+   },
+   {
+    "id": "NYSEDREGENTS_2016_4_10",
+    "subject": "forest",
+    "answer": "tree"
+   },
+   {
+    "id": "Mercury_7206028",
+    "subject": "molecule",
+    "answer": "atom"
+   },
+   {
+    "id": "Mercury_7085890",
+    "subject": "molecule",
+    "answer": "atom"
+   },
+   {
+    "id": "LEAP__7_10336",
+    "subject": "forest",
+    "answer": "tree"
+   },
+   {
+    "id": "Mercury_7150378",
+    "subject": "Antarctic",
+    "answer": "Earth"
+   },
+   {
+    "id": "Mercury_7189368",
+    "subject": "forest",
+    "answer": "tree"
+   },
+   {
+    "id": "Mercury_7270183",
+    "subject": "amino acid",
+    "answer": "hydrogen"
+   },
+   {
+    "id": "Mercury_7172463",
+    "subject": "North America",
+    "answer": "Earth"
+   },
+   {
+    "id": "Mercury_7032375",
+    "subject": "Charles Darwin",
+    "answer": "biology"
+   },
+   {
+    "id": "Mercury_7173898",
+    "subject": "hydrosphere",
+    "answer": "Earth"
+   },
+   {
+    "id": "Mercury_7108115",
+    "subject": "North America",
+    "answer": "Earth"
+   },
+   {
+    "id": "OHAT_2010_5_34",
+    "subject": "forest",
+    "answer": "tree"
+   },
+   {
+    "id": "Mercury_SC_407308",
+    "subject": "molecule",
+    "answer": "atom"
+   },
+   {
+    "id": "Mercury_7082723",
+    "subject": "carbonate",
+    "answer": "carbon"
+   },
+   {
+    "id": "VASoL_2011_5_23",
+    "subject": "forest",
+    "answer": "tree"
+   },
+   {
+    "id": "Mercury_7004445",
+    "subject": "Gregor Mendel",
+    "answer": "genetics"
+   },
+   {
+    "id": "Mercury_189700",
+    "subject": "molecule",
+    "answer": "atom"
+   },
+   {
+    "id": "Mercury_7038710",
+    "subject": "chocolate",
+    "answer": "sugar"
+   },
+   {
+    "id": "Mercury_405768",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "Mercury_7222478",
+    "subject": "research",
+    "answer": "science"
+   },
+   {
+    "id": "CSZ10292",
+    "subject": "carbon monoxide",
+    "answer": "carbon"
+   },
+   {
+    "id": "Mercury_7212118",
+    "subject": "molecule",
+    "answer": "atom"
+   },
+   {
+    "id": "AKDE&ED_2008_4_1",
+    "subject": "experiment",
+    "answer": "science"
+   },
+   {
+    "id": "Mercury_416583",
+    "subject": "gamete",
+    "answer": "cell"
+   },
+   {
+    "id": "Mercury_177853",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "Mercury_7218645",
+    "subject": "Africa",
+    "answer": "Earth"
+   },
+   {
+    "id": "NCEOGA_2013_5_22",
+    "subject": "mass",
+    "answer": "force"
+   },
+   {
+    "id": "Mercury_7168280",
+    "subject": "forest",
+    "answer": "tree"
+   },
+   {
+    "id": "Mercury_SC_401676",
+    "subject": "Hawaii",
+    "answer": "Hawaiian"
+   },
+   {
+    "id": "Mercury_405064",
+    "subject": "fossil fuel",
+    "answer": "coal"
+   },
+   {
+    "id": "Mercury_7180338",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "Mercury_7234570",
+    "subject": "lithosphere",
+    "answer": "Earth"
+   },
+   {
+    "id": "Mercury_7128590",
+    "subject": "forest",
+    "answer": "tree"
+   },
+   {
+    "id": "Mercury_7269115",
+    "subject": "fossil fuel",
+    "answer": "coal"
+   },
+   {
+    "id": "Mercury_7236653",
+    "subject": "experiment",
+    "answer": "science"
+   },
+   {
+    "id": "Mercury_7205993",
+    "subject": "molecule",
+    "answer": "atom"
+   },
+   {
+    "id": "Mercury_7218838",
+    "subject": "Nevada",
+    "answer": "California"
+   },
+   {
+    "id": "Mercury_7221305",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "Mercury_7252700",
+    "subject": "forest",
+    "answer": "tree"
+   },
+   {
+    "id": "MSA_2013_8_7",
+    "subject": "sulfur dioxide",
+    "answer": "oxygen"
+   },
+   {
+    "id": "Mercury_7010955",
+    "subject": "forest",
+    "answer": "tree"
+   },
+   {
+    "id": "OHAT_2010_5_1",
+    "subject": "forest",
+    "answer": "tree"
+   },
+   {
+    "id": "NYSEDREGENTS_2009_8_6",
+    "subject": "molecule",
+    "answer": "atom"
+   },
+   {
+    "id": "Mercury_183785",
+    "subject": "starch",
+    "answer": "oxygen"
+   },
+   {
+    "id": "ACTAAP_2015_5_3",
+    "subject": "Montana",
+    "answer": "Idaho"
+   },
+   {
+    "id": "Mercury_7163293",
+    "subject": "forest",
+    "answer": "tree"
+   },
+   {
+    "id": "MCAS_2005_9_5",
+    "subject": "molecule",
+    "answer": "atom"
+   },
+   {
+    "id": "Mercury_7253663",
+    "subject": "lithosphere",
+    "answer": "Earth"
+   },
+   {
+    "id": "Mercury_7012600",
+    "subject": "mass",
+    "answer": "force"
+   },
+   {
+    "id": "MCAS_2007_5_4765",
+    "subject": "forest",
+    "answer": "tree"
+   },
+   {
+    "id": "Mercury_7228218",
+    "subject": "taxon",
+    "answer": "organism"
+   },
+   {
+    "id": "Mercury_184118",
+    "subject": "Eurasia",
+    "answer": "Africa"
+   },
+   {
+    "id": "TAKS_2009_5_2",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "NYSEDREGENTS_2009_8_11",
+    "subject": "mass",
+    "answer": "force"
+   },
+   {
+    "id": "Mercury_7283815",
+    "subject": "pandemic",
+    "answer": "epidemic"
+   },
+   {
+    "id": "Mercury_SC_400341",
+    "subject": "forest",
+    "answer": "tree"
+   },
+   {
+    "id": "MCAS_1998_8_16",
+    "subject": "carbon monoxide",
+    "answer": "carbon"
+   },
+   {
+    "id": "Mercury_7004970",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "Mercury_SC_LBS10824",
+    "subject": "Q",
+    "answer": "English"
+   },
+   {
+    "id": "Mercury_410711",
+    "subject": "carbonate",
+    "answer": "carbon"
+   },
+   {
+    "id": "Mercury_7267768",
+    "subject": "sulfur dioxide",
+    "answer": "oxygen"
+   },
+   {
+    "id": "Mercury_7205905",
+    "subject": "research",
+    "answer": "science"
+   },
+   {
+    "id": "Mercury_7228708",
+    "subject": "taxon",
+    "answer": "organism"
+   },
+   {
+    "id": "CSZ_2004_5_CSZ10110",
+    "subject": "brass",
+    "answer": "copper"
+   },
+   {
+    "id": "Mercury_407531",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "MDSA_2010_8_39",
+    "subject": "fossil fuel",
+    "answer": "coal"
+   },
+   {
+    "id": "Mercury_7283763",
+    "subject": "pandemic",
+    "answer": "epidemic"
+   }
+  ],
+  "hellaswag": [
+   {
+    "id": "activitynet~v_Cof9eHf7VCI1119",
+    "subject": "forest",
+    "answer": "tree"
+   },
+   {
+    "id": "activitynet~v_TEkIJQljABs2433",
+    "subject": "brie",
+    "answer": "milk"
+   },
+   {
+    "id": "activitynet~v_VOyKKN3NdXM2651",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "activitynet~v_oZa-yum3mcU4432",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "activitynet~v_vw64k9rIi_g5019",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "activitynet~v_vw64k9rIi_g5020",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "activitynet~v_TGvY7GtyTK46514",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "activitynet~v_Xjw9vUwILOE6682",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "activitynet~v_ndJqptBTxAY7310",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "activitynet~v_sPSfixKrDc07433",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "activitynet~v_2tlLq9qvG-c7891",
+    "subject": "bread",
+    "answer": "flour"
+   },
+   {
+    "id": "activitynet~v_C0MIMsY6okw8230",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "activitynet~v_RVZprJDJz1U8818",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "activitynet~v_ssBiSN8XofA9840",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "activitynet~v_F1MKU9-yXg011313",
+    "subject": "heel",
+    "answer": "foot"
+   },
+   {
+    "id": "activitynet~v_Lmne5ZF0McI11822",
+    "subject": "forest",
+    "answer": "tree"
+   },
+   {
+    "id": "activitynet~v_Scjxbdh6b5412482",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "activitynet~v_hMUoeOFmquI13803",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "activitynet~v_yOKDaH8Go0A15109",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "activitynet~v_0NgQr2-AieQ15312",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "activitynet~v_BH-kBRn84i815697",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "activitynet~v_ez8ram5yd7016717",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "activitynet~v_hwGvU9Csz9816838",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "activitynet~v_sbr3HKm2Y9I17274",
+    "subject": "tree",
+    "answer": "graph"
+   },
+   {
+    "id": "activitynet~v_34eCEU2Y4T020429",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "activitynet~v_74HRnmwIhfM20815",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "activitynet~v_8LI3rnG6kMA20924",
+    "subject": "forest",
+    "answer": "tree"
+   },
+   {
+    "id": "activitynet~v_EVSuDXeNUYQ21416",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "activitynet~v_VRiUhsafjRM22763",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "activitynet~v_VRiUhsafjRM22764",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "activitynet~v_YmhbwAv0Xbc22970",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "activitynet~v_eyfUkLbsixg23536",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "activitynet~v_z-ttrQ38mOc27661",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "activitynet~v_J8mSgO4r-kQ28409",
+    "subject": "hake",
+    "answer": "fish"
+   },
+   {
+    "id": "activitynet~v_rQZIJBinOsw29816",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "activitynet~v_9qJbSz-eCq030967",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "activitynet~v_EcQ7DcVefdw31338",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "activitynet~v_F_EHrfbYsRE31459",
+    "subject": "tree",
+    "answer": "graph"
+   },
+   {
+    "id": "activitynet~v_ZlHaPkhGr_g33120",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "activitynet~v_PKYg6_rs3LQ36433",
+    "subject": "forest",
+    "answer": "tree"
+   },
+   {
+    "id": "activitynet~v_AMMECm7Huhk38185",
+    "subject": "chocolate",
+    "answer": "sugar"
+   },
+   {
+    "id": "activitynet~v_J2gJYNO2qh838512",
+    "subject": "chocolate",
+    "answer": "sugar"
+   },
+   {
+    "id": "activitynet~v_KiKZEKwn4Aw38566",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "activitynet~v_XFijgUPprk439027",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "activitynet~v_XFijgUPprk439028",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "activitynet~v_XFijgUPprk439029",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "activitynet~v_8ao9LZLn0Hs40868",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "activitynet~v_J80e9M4AQ5w41666",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "activitynet~v__sgg_QEjcEE43250",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "activitynet~v_fmdG9uPnWHQ43820",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "activitynet~v_4oZtb0kglx445642",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "activitynet~v_91WRZuT4c6E48122",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "activitynet~v_jVC3DZdphYM49518",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "wikihow~353220",
+    "subject": "caffeine",
+    "answer": "coffee"
+   },
+   {
+    "id": "wikihow~587362",
+    "subject": "bread",
+    "answer": "flour"
+   },
+   {
+    "id": "wikihow~634392",
+    "subject": "bread",
+    "answer": "flour"
+   },
+   {
+    "id": "wikihow~1212734",
+    "subject": "heel",
+    "answer": "foot"
+   },
+   {
+    "id": "wikihow~1476908",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "wikihow~19081162",
+    "subject": "post office",
+    "answer": "mail"
+   },
+   {
+    "id": "wikihow~28261713",
+    "subject": "art",
+    "answer": "creativity"
+   },
+   {
+    "id": "wikihow~29281767",
+    "subject": "brain",
+    "answer": "head"
+   },
+   {
+    "id": "wikihow~30681860",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "wikihow~34512105",
+    "subject": "plumage",
+    "answer": "bird"
+   },
+   {
+    "id": "wikihow~38722362",
+    "subject": "nape",
+    "answer": "neck"
+   },
+   {
+    "id": "wikihow~44482709",
+    "subject": "pork",
+    "answer": "meat"
+   },
+   {
+    "id": "wikihow~45002737",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "wikihow~47622889",
+    "subject": "nipple",
+    "answer": "breast"
+   },
+   {
+    "id": "wikihow~51433122",
+    "subject": "nape",
+    "answer": "neck"
+   },
+   {
+    "id": "wikihow~51613130",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "wikihow~55093335",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "wikihow~59633609",
+    "subject": "brain",
+    "answer": "head"
+   },
+   {
+    "id": "wikihow~59783618",
+    "subject": "hydrogen peroxide",
+    "answer": "hydrogen"
+   },
+   {
+    "id": "wikihow~60753671",
+    "subject": "heel",
+    "answer": "foot"
+   },
+   {
+    "id": "wikihow~61453710",
+    "subject": "brain",
+    "answer": "head"
+   },
+   {
+    "id": "wikihow~61793729",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "wikihow~64813898",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "wikihow~64853902",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "wikihow~67034014",
+    "subject": "forest",
+    "answer": "tree"
+   },
+   {
+    "id": "wikihow~67844056",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "wikihow~75324523",
+    "subject": "caffeine",
+    "answer": "coffee"
+   },
+   {
+    "id": "wikihow~76844624",
+    "subject": "nape",
+    "answer": "neck"
+   },
+   {
+    "id": "wikihow~78694731",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "wikihow~83565029",
+    "subject": "chocolate",
+    "answer": "sugar"
+   },
+   {
+    "id": "wikihow~84135066",
+    "subject": "pizza",
+    "answer": "cheese"
+   },
+   {
+    "id": "wikihow~93395619",
+    "subject": "brain",
+    "answer": "head"
+   },
+   {
+    "id": "wikihow~95375749",
+    "subject": "chocolate",
+    "answer": "sugar"
+   },
+   {
+    "id": "wikihow~103646277",
+    "subject": "bread",
+    "answer": "flour"
+   },
+   {
+    "id": "wikihow~109646640",
+    "subject": "muffin",
+    "answer": "flour"
+   },
+   {
+    "id": "wikihow~110106662",
+    "subject": "heel",
+    "answer": "foot"
+   },
+   {
+    "id": "wikihow~110316675",
+    "subject": "pork",
+    "answer": "meat"
+   },
+   {
+    "id": "wikihow~120807318",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "wikihow~124337527",
+    "subject": "bread",
+    "answer": "flour"
+   },
+   {
+    "id": "wikihow~127307714",
+    "subject": "brain",
+    "answer": "head"
+   },
+   {
+    "id": "wikihow~130797920",
+    "subject": "psychotherapy",
+    "answer": "psychology"
+   },
+   {
+    "id": "wikihow~134088123",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "wikihow~134948184",
+    "subject": "yogurt",
+    "answer": "milk"
+   },
+   {
+    "id": "wikihow~140168514",
+    "subject": "brussels sprouts",
+    "answer": "vegetable"
+   },
+   {
+    "id": "wikihow~140568539",
+    "subject": "brain",
+    "answer": "head"
+   },
+   {
+    "id": "wikihow~144588781",
+    "subject": "nape",
+    "answer": "neck"
+   },
+   {
+    "id": "wikihow~144828795",
+    "subject": "odor",
+    "answer": "smell"
+   },
+   {
+    "id": "wikihow~154929392",
+    "subject": "odor",
+    "answer": "smell"
+   },
+   {
+    "id": "wikihow~157759563",
+    "subject": "antibiotic",
+    "answer": "medication"
+   },
+   {
+    "id": "wikihow~163419920",
+    "subject": "odor",
+    "answer": "smell"
+   },
+   {
+    "id": "wikihow~1692010278",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "wikihow~1732810519",
+    "subject": "hydrogen peroxide",
+    "answer": "hydrogen"
+   },
+   {
+    "id": "wikihow~1786410846",
+    "subject": "brain",
+    "answer": "head"
+   },
+   {
+    "id": "wikihow~1886411438",
+    "subject": "carbonate",
+    "answer": "carbon"
+   },
+   {
+    "id": "wikihow~1996312107",
+    "subject": "nape",
+    "answer": "neck"
+   },
+   {
+    "id": "wikihow~2033212317",
+    "subject": "odor",
+    "answer": "smell"
+   },
+   {
+    "id": "wikihow~2067812516",
+    "subject": "brain",
+    "answer": "head"
+   },
+   {
+    "id": "wikihow~2080912585",
+    "subject": "muffin",
+    "answer": "flour"
+   },
+   {
+    "id": "wikihow~2098212681",
+    "subject": "bread",
+    "answer": "flour"
+   },
+   {
+    "id": "wikihow~2186013202",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "wikihow~2215313370",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "wikihow~2233813487",
+    "subject": "musk",
+    "answer": "perfume"
+   },
+   {
+    "id": "wikihow~2331514091",
+    "subject": "odor",
+    "answer": "smell"
+   },
+   {
+    "id": "wikihow~2353914234",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "wikihow~2359514266",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "wikihow~2408714558",
+    "subject": "carbonate",
+    "answer": "carbon"
+   },
+   {
+    "id": "wikihow~2512215192",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "wikihow~2543115377",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "wikihow~2558515471",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "wikihow~2730616481",
+    "subject": "bagel",
+    "answer": "flour"
+   },
+   {
+    "id": "wikihow~2750216612",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "wikihow~2752116623",
+    "subject": "nipple",
+    "answer": "breast"
+   },
+   {
+    "id": "wikihow~2754116637",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "wikihow~2769216729",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "wikihow~2811817001",
+    "subject": "brain",
+    "answer": "head"
+   },
+   {
+    "id": "wikihow~2827317097",
+    "subject": "bread",
+    "answer": "flour"
+   },
+   {
+    "id": "wikihow~2852117253",
+    "subject": "bread",
+    "answer": "flour"
+   },
+   {
+    "id": "wikihow~2907617609",
+    "subject": "odor",
+    "answer": "smell"
+   },
+   {
+    "id": "wikihow~2928217732",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "wikihow~3010118255",
+    "subject": "broccoli",
+    "answer": "vegetable"
+   },
+   {
+    "id": "wikihow~3032018396",
+    "subject": "broccoli",
+    "answer": "vegetable"
+   },
+   {
+    "id": "wikihow~3050318510",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "wikihow~3055818551",
+    "subject": "heel",
+    "answer": "foot"
+   },
+   {
+    "id": "wikihow~3081018701",
+    "subject": "brain",
+    "answer": "head"
+   },
+   {
+    "id": "wikihow~3148819095",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "wikihow~3203319416",
+    "subject": "heel",
+    "answer": "foot"
+   },
+   {
+    "id": "wikihow~3226719555",
+    "subject": "heel",
+    "answer": "foot"
+   },
+   {
+    "id": "wikihow~3252919703",
+    "subject": "desire",
+    "answer": "emotion"
+   },
+   {
+    "id": "wikihow~3254019711",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "wikihow~3282019876",
+    "subject": "pork",
+    "answer": "meat"
+   },
+   {
+    "id": "wikihow~3283819887",
+    "subject": "wine",
+    "answer": "grape"
+   },
+   {
+    "id": "wikihow~3304820009",
+    "subject": "chocolate",
+    "answer": "sugar"
+   },
+   {
+    "id": "wikihow~3309120036",
+    "subject": "Hawaii",
+    "answer": "Hawaiian"
+   },
+   {
+    "id": "wikihow~3319520103",
+    "subject": "brain",
+    "answer": "head"
+   },
+   {
+    "id": "wikihow~3325920140",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "wikihow~3326220143",
+    "subject": "heel",
+    "answer": "foot"
+   },
+   {
+    "id": "wikihow~3445220872",
+    "subject": "heel",
+    "answer": "foot"
+   },
+   {
+    "id": "wikihow~3493821174",
+    "subject": "odor",
+    "answer": "smell"
+   },
+   {
+    "id": "wikihow~3515521289",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "wikihow~3521921329",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "wikihow~3564121580",
+    "subject": "heel",
+    "answer": "foot"
+   },
+   {
+    "id": "wikihow~3582921695",
+    "subject": "hydrogen peroxide",
+    "answer": "hydrogen"
+   },
+   {
+    "id": "wikihow~3603421820",
+    "subject": "pork",
+    "answer": "meat"
+   },
+   {
+    "id": "wikihow~3643722070",
+    "subject": "carbonate",
+    "answer": "carbon"
+   },
+   {
+    "id": "wikihow~3666622200",
+    "subject": "desire",
+    "answer": "emotion"
+   },
+   {
+    "id": "wikihow~3684222307",
+    "subject": "pork",
+    "answer": "meat"
+   },
+   {
+    "id": "wikihow~3727322560",
+    "subject": "hay",
+    "answer": "grass"
+   },
+   {
+    "id": "wikihow~3738622625",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "wikihow~3839423239",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "wikihow~3858623365",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "wikihow~3911623684",
+    "subject": "odor",
+    "answer": "smell"
+   },
+   {
+    "id": "wikihow~3945523904",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "wikihow~3969124055",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "wikihow~3992024202",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "wikihow~4006224295",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "wikihow~4006824298",
+    "subject": "brain",
+    "answer": "head"
+   },
+   {
+    "id": "wikihow~4033824465",
+    "subject": "mass",
+    "answer": "force"
+   },
+   {
+    "id": "wikihow~4044124528",
+    "subject": "brain",
+    "answer": "head"
+   },
+   {
+    "id": "wikihow~4045824538",
+    "subject": "bread",
+    "answer": "flour"
+   },
+   {
+    "id": "wikihow~4099724864",
+    "subject": "bronze",
+    "answer": "copper"
+   },
+   {
+    "id": "wikihow~4150225171",
+    "subject": "brain",
+    "answer": "head"
+   },
+   {
+    "id": "wikihow~4158425223",
+    "subject": "brain",
+    "answer": "head"
+   },
+   {
+    "id": "wikihow~4266425889",
+    "subject": "hay",
+    "answer": "grass"
+   },
+   {
+    "id": "wikihow~4332126289",
+    "subject": "brain",
+    "answer": "head"
+   },
+   {
+    "id": "wikihow~4354326419",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "wikihow~4363426469",
+    "subject": "interaction",
+    "answer": "communication"
+   },
+   {
+    "id": "wikihow~4364226474",
+    "subject": "hydrogen peroxide",
+    "answer": "hydrogen"
+   },
+   {
+    "id": "wikihow~4416726803",
+    "subject": "nape",
+    "answer": "neck"
+   },
+   {
+    "id": "wikihow~4420426826",
+    "subject": "pizza",
+    "answer": "cheese"
+   },
+   {
+    "id": "wikihow~4491227262",
+    "subject": "odor",
+    "answer": "smell"
+   },
+   {
+    "id": "wikihow~4523527456",
+    "subject": "heel",
+    "answer": "foot"
+   },
+   {
+    "id": "wikihow~4567027712",
+    "subject": "brain",
+    "answer": "head"
+   },
+   {
+    "id": "wikihow~4578127790",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "wikihow~4651028227",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "wikihow~4655928258",
+    "subject": "heel",
+    "answer": "foot"
+   },
+   {
+    "id": "wikihow~4730928717",
+    "subject": "hydrogen peroxide",
+    "answer": "hydrogen"
+   },
+   {
+    "id": "wikihow~4780929005",
+    "subject": "hydrogen peroxide",
+    "answer": "hydrogen"
+   },
+   {
+    "id": "wikihow~4793229073",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "wikihow~4801629122",
+    "subject": "brain",
+    "answer": "head"
+   },
+   {
+    "id": "wikihow~4848829410",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "wikihow~4931029922",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "wikihow~4949830038",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "wikihow~5065830744",
+    "subject": "brain",
+    "answer": "head"
+   },
+   {
+    "id": "wikihow~5078230814",
+    "subject": "heel",
+    "answer": "foot"
+   },
+   {
+    "id": "wikihow~5085330858",
+    "subject": "euro",
+    "answer": "Europe"
+   },
+   {
+    "id": "wikihow~5099830945",
+    "subject": "brain",
+    "answer": "head"
+   },
+   {
+    "id": "wikihow~5102630966",
+    "subject": "nipple",
+    "answer": "breast"
+   },
+   {
+    "id": "wikihow~5154731270",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "wikihow~5207231586",
+    "subject": "nape",
+    "answer": "neck"
+   },
+   {
+    "id": "wikihow~5326232311",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "wikihow~5341132406",
+    "subject": "brain",
+    "answer": "head"
+   },
+   {
+    "id": "wikihow~5344732436",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "wikihow~5420632887",
+    "subject": "caffeine",
+    "answer": "coffee"
+   },
+   {
+    "id": "wikihow~5464533167",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "wikihow~5467833190",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "wikihow~5472333220",
+    "subject": "experiment",
+    "answer": "science"
+   },
+   {
+    "id": "wikihow~5517833504",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "wikihow~5541633646",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "wikihow~5545633678",
+    "subject": "brass",
+    "answer": "copper"
+   },
+   {
+    "id": "wikihow~5554433731",
+    "subject": "brain",
+    "answer": "head"
+   },
+   {
+    "id": "wikihow~5566533802",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "wikihow~5573933844",
+    "subject": "brain",
+    "answer": "head"
+   },
+   {
+    "id": "wikihow~5610734064",
+    "subject": "humanities",
+    "answer": "art"
+   },
+   {
+    "id": "wikihow~5638434241",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "wikihow~5695934584",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "wikihow~5726634754",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "wikihow~5757734953",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "wikihow~5797735188",
+    "subject": "pork",
+    "answer": "meat"
+   },
+   {
+    "id": "wikihow~5918335919",
+    "subject": "research",
+    "answer": "science"
+   },
+   {
+    "id": "wikihow~5932536005",
+    "subject": "brain",
+    "answer": "head"
+   },
+   {
+    "id": "wikihow~6001036410",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "wikihow~6081436904",
+    "subject": "flue",
+    "answer": "chimney"
+   },
+   {
+    "id": "wikihow~6083336917",
+    "subject": "chocolate",
+    "answer": "sugar"
+   },
+   {
+    "id": "wikihow~6125537173",
+    "subject": "dumpling",
+    "answer": "flour"
+   },
+   {
+    "id": "wikihow~6142037275",
+    "subject": "molecule",
+    "answer": "atom"
+   },
+   {
+    "id": "wikihow~6157737375",
+    "subject": "hydrogen peroxide",
+    "answer": "hydrogen"
+   },
+   {
+    "id": "wikihow~6187537556",
+    "subject": "carbonate",
+    "answer": "carbon"
+   },
+   {
+    "id": "wikihow~6206337672",
+    "subject": "forest",
+    "answer": "tree"
+   },
+   {
+    "id": "wikihow~6209737699",
+    "subject": "brain",
+    "answer": "head"
+   },
+   {
+    "id": "wikihow~6316038350",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "wikihow~6326738416",
+    "subject": "chocolate",
+    "answer": "sugar"
+   },
+   {
+    "id": "wikihow~6380438745",
+    "subject": "brain",
+    "answer": "head"
+   },
+   {
+    "id": "wikihow~6458739226",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "wikihow~6513339569",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "wikihow~6612040192",
+    "subject": "nape",
+    "answer": "neck"
+   },
+   {
+    "id": "wikihow~6622240260",
+    "subject": "librarian",
+    "answer": "library"
+   },
+   {
+    "id": "wikihow~6638740356",
+    "subject": "nipple",
+    "answer": "breast"
+   },
+   {
+    "id": "wikihow~6649640424",
+    "subject": "odor",
+    "answer": "smell"
+   },
+   {
+    "id": "wikihow~6650640430",
+    "subject": "brain",
+    "answer": "head"
+   },
+   {
+    "id": "wikihow~6653540452",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "wikihow~6664740517",
+    "subject": "antibiotic",
+    "answer": "medication"
+   },
+   {
+    "id": "wikihow~6745441009",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "wikihow~6770441143",
+    "subject": "minestrone",
+    "answer": "soup"
+   },
+   {
+    "id": "wikihow~6817341427",
+    "subject": "brain",
+    "answer": "head"
+   },
+   {
+    "id": "wikihow~6887541844",
+    "subject": "cornea",
+    "answer": "eye"
+   },
+   {
+    "id": "wikihow~6938342169",
+    "subject": "art",
+    "answer": "creativity"
+   },
+   {
+    "id": "wikihow~6940042181",
+    "subject": "brain",
+    "answer": "head"
+   },
+   {
+    "id": "wikihow~6949842251",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "wikihow~6956042288",
+    "subject": "nape",
+    "answer": "neck"
+   },
+   {
+    "id": "wikihow~7021142697",
+    "subject": "odor",
+    "answer": "smell"
+   },
+   {
+    "id": "wikihow~7059442911",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "wikihow~7087843065",
+    "subject": "heel",
+    "answer": "foot"
+   },
+   {
+    "id": "wikihow~7125943297",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "wikihow~7150143448",
+    "subject": "brain",
+    "answer": "head"
+   },
+   {
+    "id": "wikihow~7272344174",
+    "subject": "muffin",
+    "answer": "flour"
+   },
+   {
+    "id": "wikihow~7302044345",
+    "subject": "broccoli",
+    "answer": "vegetable"
+   },
+   {
+    "id": "wikihow~7324544489",
+    "subject": "hydrogen peroxide",
+    "answer": "hydrogen"
+   },
+   {
+    "id": "wikihow~7365144732",
+    "subject": "forest",
+    "answer": "tree"
+   },
+   {
+    "id": "wikihow~7484545473",
+    "subject": "heel",
+    "answer": "foot"
+   },
+   {
+    "id": "wikihow~7511245630",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "wikihow~7512845642",
+    "subject": "heel",
+    "answer": "foot"
+   },
+   {
+    "id": "wikihow~7534445766",
+    "subject": "muffin",
+    "answer": "flour"
+   },
+   {
+    "id": "wikihow~7534645768",
+    "subject": "anatomy",
+    "answer": "biology"
+   },
+   {
+    "id": "wikihow~7538445793",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "wikihow~7575446009",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "wikihow~7629746365",
+    "subject": "brain",
+    "answer": "head"
+   },
+   {
+    "id": "wikihow~7646546469",
+    "subject": "nape",
+    "answer": "neck"
+   },
+   {
+    "id": "wikihow~7647446472",
+    "subject": "nape",
+    "answer": "neck"
+   },
+   {
+    "id": "wikihow~7684646711",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "wikihow~7894247962",
+    "subject": "wine",
+    "answer": "grape"
+   },
+   {
+    "id": "wikihow~7932248190",
+    "subject": "odor",
+    "answer": "smell"
+   },
+   {
+    "id": "wikihow~7965848396",
+    "subject": "heel",
+    "answer": "foot"
+   },
+   {
+    "id": "wikihow~8015048697",
+    "subject": "brain",
+    "answer": "head"
+   },
+   {
+    "id": "wikihow~8097949207",
+    "subject": "white",
+    "answer": "red"
+   },
+   {
+    "id": "wikihow~8118849336",
+    "subject": "art",
+    "answer": "creativity"
+   },
+   {
+    "id": "wikihow~8156349569",
+    "subject": "brain",
+    "answer": "head"
+   },
+   {
+    "id": "wikihow~8226849981",
+    "subject": "carbonate",
+    "answer": "carbon"
+   }
+  ]
+ }
+}
