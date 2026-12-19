@@ -1,0 +1,1 @@
+platos-key-for-humans>=0.12.1
