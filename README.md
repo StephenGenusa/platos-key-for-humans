@@ -3,9 +3,9 @@
 Build and serve compact entity-memory sidecars for local LLMs using closed-form cross-model alignment.
 
 [![CI](https://github.com/StephenGenusa/platos-key-for-humans/actions/workflows/ci.yml/badge.svg)](https://github.com/StephenGenusa/platos-key-for-humans/actions/workflows/ci.yml)
-[![PyPI](https://img.shields.io/pypi/v/platos-key-for-humans.svg)](https://pypi.org/project/platos-key-for-humans/)
-[![Hugging Face Space: Live Demo](https://img.shields.io/badge/🤗%20Space-Live%20Demo-ff9d00.svg)](https://huggingface.co/spaces/StephenGenusa/platos-key-demo)
-[![Hugging Face Hub: platos-key-maps](https://img.shields.io/badge/🤗%20Hub-platos--key--maps-ffd21e.svg)](https://huggingface.co/datasets/StephenGenusa/platos-key-maps)
+[![PyPI](https://img.shields.io/pypi/v/platos-key-for-humans.svg?label=pypi)](https://pypi.org/project/platos-key-for-humans/)
+[![Hugging Face Space: Live Demo](https://img.shields.io/badge/%F0%9F%A4%97%20Space-Live%20Demo-ff9d00.svg)](https://huggingface.co/spaces/StephenGenusa/platos-key-demo)
+[![Hugging Face Hub: platos-key-maps](https://img.shields.io/badge/%F0%9F%A4%97%20Hub-platos--key--maps-ffd21e.svg)](https://huggingface.co/datasets/StephenGenusa/platos-key-maps)
 [![Python 3.12+](https://img.shields.io/badge/python-3.12%20%7C%203.13-blue.svg)](https://www.python.org/downloads/)
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.5%2B-ee4c2c.svg)](https://pytorch.org/)
 [![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-green.svg)](./LICENSE)
