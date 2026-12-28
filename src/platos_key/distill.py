@@ -34,7 +34,11 @@ from numpy.typing import NDArray
 
 from platos_key.bridge import Bridge
 from platos_key.datasets import DEFAULT_COMPLETION_PREFIX
-from platos_key.utils import filter_norm_outliers
+from platos_key.utils import (
+    audit_coordinate_outliers,
+    clamp_coordinate_outliers,
+    filter_norm_outliers,
+)
 from platos_key.maps import KeyMap, PCACompressedMap, ProcrustesMap, ScaleMode
 from platos_key.model import HFModelAdapter
 from platos_key.subject_bank import (
@@ -347,13 +351,32 @@ def fit_subject_space_map(
     val_frac: float = 0.15,
     seed: int = 0,
     device: Any = None,
+    clamp_outlier_dims: bool = False,
+    max_var_share: float = 0.25,
+    outlier_percentile: float = 99.5,
     metadata: dict[str, Any] | None = None,
 ) -> tuple[KeyMap, dict[str, Any]]:
-    """Filter norm outliers, split fit/val, fit an any-width alignment map, and score retrieval."""
+    """Filter norm outliers, audit/optionally clamp coordinate spikes, split fit/val, fit map, and score retrieval."""
     d_arr = np.asarray(donor_states, dtype=np.float64)
     r_arr = np.asarray(recip_states, dtype=np.float64)
     if d_arr.ndim != 2 or r_arr.ndim != 2 or d_arr.shape[0] != r_arr.shape[0]:
         raise ValueError(f"State shape mismatch: donor={d_arr.shape}, recip={r_arr.shape}")
+
+    donor_audit = audit_coordinate_outliers(d_arr, max_var_share=max_var_share)
+    recip_audit = audit_coordinate_outliers(r_arr, max_var_share=max_var_share)
+    donor_clamped_dims: list[int] = []
+    recip_clamped_dims: list[int] = []
+    if clamp_outlier_dims:
+        if donor_audit.needs_clamping:
+            d_arr, d_clamp_info = clamp_coordinate_outliers(
+                d_arr, percentile=outlier_percentile, dims=donor_audit.outlier_dims
+            )
+            donor_clamped_dims = list(d_clamp_info["clamped_dims"])
+        if recip_audit.needs_clamping:
+            r_arr, r_clamp_info = clamp_coordinate_outliers(
+                r_arr, percentile=outlier_percentile, dims=recip_audit.outlier_dims
+            )
+            recip_clamped_dims = list(r_clamp_info["clamped_dims"])
 
     clean = filter_norm_outliers({0: d_arr}, max_norm_ratio=max_norm_ratio) & filter_norm_outliers(
         {0: r_arr}, max_norm_ratio=max_norm_ratio
@@ -413,6 +436,10 @@ def fit_subject_space_map(
         "val_n": int(len(val_idx)),
         "val_retrieval_top1": round(top1, 4),
         "val_mean_cosine": round(mean_cos, 4),
+        "donor_outlier_dims": list(donor_audit.outlier_dims),
+        "recip_outlier_dims": list(recip_audit.outlier_dims),
+        "donor_clamped_dims": donor_clamped_dims,
+        "recip_clamped_dims": recip_clamped_dims,
     }
     if isinstance(mp, ProcrustesMap):
         metrics["scale"] = round(float(mp.scale), 6)

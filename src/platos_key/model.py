@@ -6,6 +6,7 @@ import inspect
 import json
 import math
 import time
+import warnings
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Literal, Mapping, Sequence
@@ -279,6 +280,64 @@ def _load_tokenizer_with_compat_fallback(model_id: str, **tok_kwargs: Any) -> An
             raise exc
 
 
+def needs_neutral_prefix(tokenizer: Any) -> bool:
+    """Return True when ``tokenizer`` does not prepend a BOS token automatically.
+
+    Probes tokenization of a benign probe word with and without special tokens
+    so models like Qwen2.5/Granite/Gemma-4 (which omit auto-BOS) are reliably
+    detected without touching model weights.
+    """
+    try:
+        with_sp = list(tokenizer("hello", add_special_tokens=True)["input_ids"])
+        without_sp = list(tokenizer("hello", add_special_tokens=False)["input_ids"])
+    except Exception:
+        return getattr(tokenizer, "bos_token_id", None) is None
+    if not with_sp:
+        return True
+    if with_sp == without_sp:
+        return True
+    bos_id = getattr(tokenizer, "bos_token_id", None)
+    if bos_id is not None and with_sp[0] == int(bos_id):
+        return False
+    return len(with_sp) <= len(without_sp)
+
+
+def resolve_neutral_prefix(
+    tokenizer: Any,
+    *,
+    prompt_prefix: str = "",
+    neutral_prefix: str | Literal["auto"] | None = None,
+) -> str:
+    """Resolve safe prompt prefix for attention-sink decoupling on no-BOS models.
+
+    Uses ``"\\n"`` when ``neutral_prefix="auto"`` and ``needs_neutral_prefix(tokenizer)``
+    is True, avoiding ``<|endoftext|>``/EOS prefixes that corrupt recall on models
+    such as Qwen2.5-3B (emitting a UserWarning if an EOS prefix is explicitly passed).
+    """
+    eos_tok = getattr(tokenizer, "eos_token", None)
+    if prompt_prefix:
+        if eos_tok and prompt_prefix.startswith(str(eos_tok)):
+            warnings.warn(
+                f"prompt_prefix starts with eos_token ({eos_tok!r}), which can degrade recall and "
+                "representation geometry on no-BOS models (e.g. Qwen2.5); prefer neutral_prefix='auto' ('\\n').",
+                UserWarning,
+                stacklevel=2,
+            )
+        return prompt_prefix
+
+    if neutral_prefix is None or neutral_prefix == "":
+        return ""
+    if neutral_prefix == "auto":
+        return "\n" if needs_neutral_prefix(tokenizer) else ""
+    if eos_tok and str(neutral_prefix).startswith(str(eos_tok)):
+        warnings.warn(
+            f"neutral_prefix starts with eos_token ({eos_tok!r}); prefer '\\n' for attention-sink decoupling.",
+            UserWarning,
+            stacklevel=2,
+        )
+    return str(neutral_prefix)
+
+
 class HFModelAdapter:
     """Wrapper around a frozen HF AutoModelForCausalLM for Plato's Key operations."""
 
@@ -299,6 +358,7 @@ class HFModelAdapter:
         system_prompt: str | None = None,
         assistant_prefix: str = "",
         prompt_prefix: str = "",
+        neutral_prefix: str | Literal["auto"] | None = None,
     ) -> None:
         resolved_model_id, resolved_gguf = _resolve_gguf_target(model_id, gguf_file)
         self.model_id = model_id
@@ -307,6 +367,7 @@ class HFModelAdapter:
         self.system_prompt = system_prompt
         self.assistant_prefix = assistant_prefix
         self.prompt_prefix = prompt_prefix
+        self._requested_neutral_prefix = neutral_prefix
         self.quantized = bool(load_in_4bit or load_in_8bit or resolved_gguf is not None)
         self.device_map = device_map
 
@@ -349,6 +410,11 @@ class HFModelAdapter:
             load_kwargs["gguf_file"] = resolved_gguf
 
         self.tokenizer = _load_tokenizer_with_compat_fallback(resolved_model_id, **tok_kwargs)
+        self.prompt_prefix = resolve_neutral_prefix(
+            self.tokenizer,
+            prompt_prefix=self.prompt_prefix,
+            neutral_prefix=self._requested_neutral_prefix,
+        )
 
         if max_memory is not None:
             load_kwargs["max_memory"] = max_memory
@@ -750,11 +816,13 @@ class HFModelAdapter:
                 last prompt token, to combine with a subject-token ``patch``.
         """
         enc, (start_pos, pos) = self.encode_with_subject_span(prompt, subject)
-        last_pos = int(enc["input_ids"].shape[1]) - 1
+        seq_len = int(enc["input_ids"].shape[1])
+        last_pos = seq_len - 1
         if position == "last":
             start_pos = pos = last_pos
         elif position != "subject":
             raise ValueError(f"Unknown position: {position!r}")
+
         handles: list[torch.utils.hooks.RemovableHandle] = []
         captured: dict[int, NDArray[np.float32]] = {}
 
@@ -1896,12 +1964,17 @@ def extract_keys_for_facts(
     match_mode: Literal["prefix", "contains", "first_clause"] | None = None,
     show_progress: bool = True,
     position: PatchPosition = "subject",
+    exclude_positions: Sequence[int] | None = None,
 ) -> ExtractedKeys:
     """Extract hidden states across ``layers`` and direct-prompt recall flags.
 
     ``position="subject"`` (default) takes the last subject token, the entity
     key. ``position="last"`` takes the last prompt token, the answer state.
+    When ``exclude_positions`` is provided (e.g. ``(0,)``), records each fact's
+    subject-end token position and a boolean ``valid_position_mask`` in metadata.
     """
+    from platos_key.utils import filter_position_mask
+
     target_layers = list(layers) if layers is not None else adapter.candidate_layers()
     eff_match: Literal["prefix", "contains", "first_clause"] = (
         match_mode if match_mode is not None else ("contains" if adapter.chat_mode else "prefix")
@@ -1910,6 +1983,12 @@ def extract_keys_for_facts(
     d = adapter.hidden_size
     mats = {l: np.zeros((n, d), dtype=np.float32) for l in target_layers}
     recalled = np.zeros(n, dtype=bool)
+    subject_positions: list[int] | None = None
+    if exclude_positions is not None:
+        subject_positions = []
+        for f in facts:
+            ids, _s0, s1 = adapter._tokenize_with_subject_span_ids(f.prompt, f.subject)
+            subject_positions.append(int(len(ids) - 1 if position == "last" else s1))
 
     t0 = time.perf_counter()
     pbar = tqdm(total=n, desc=f"extract:{name}", disable=not show_progress)
@@ -1939,6 +2018,23 @@ def extract_keys_for_facts(
     pbar.close()
 
     elapsed = round(time.perf_counter() - t0, 2)
+    meta: dict[str, Any] = {
+        "seconds": elapsed,
+        "batch_size": batch_size,
+        "position": position,
+        "match_mode": eff_match,
+        "chat_mode": bool(adapter.chat_mode),
+        "system_prompt": getattr(adapter, "system_prompt", None),
+        "assistant_prefix": getattr(adapter, "assistant_prefix", ""),
+        "prompt_prefix": getattr(adapter, "prompt_prefix", ""),
+    }
+    if exclude_positions is not None and subject_positions is not None:
+        valid_mask = filter_position_mask(subject_positions, exclude_positions=exclude_positions)
+        meta["excluded_positions"] = [int(p) for p in exclude_positions]
+        meta["subject_positions"] = subject_positions
+        meta["valid_position_mask"] = [bool(v) for v in valid_mask.tolist()]
+        meta["excluded_positions_count"] = int(np.sum(~valid_mask))
+
     extracted = ExtractedKeys(
         name=name,
         model_id=adapter.model_id,
@@ -1947,16 +2043,7 @@ def extract_keys_for_facts(
         layers=target_layers,
         keys={l: m.astype(np.float32) for l, m in mats.items()},
         recalled=recalled,
-        metadata={
-            "seconds": elapsed,
-            "batch_size": batch_size,
-            "position": position,
-            "match_mode": eff_match,
-            "chat_mode": bool(adapter.chat_mode),
-            "system_prompt": getattr(adapter, "system_prompt", None),
-            "assistant_prefix": getattr(adapter, "assistant_prefix", ""),
-            "prompt_prefix": getattr(adapter, "prompt_prefix", ""),
-        },
+        metadata=meta,
     )
     if out_dir is not None:
         extracted.save(out_dir)
@@ -1972,6 +2059,7 @@ def extract_prompt_states(
     position: Literal["last", "mean"] = "last",
     prompt_template: str | None = None,
     skip_first_token: bool = True,
+    exclude_positions: Sequence[int] | None = None,
     batch_size: int = 32,
     max_length: int | None = None,
     show_progress: bool = False,
@@ -2071,11 +2159,20 @@ def extract_prompt_states(
                         captured[l_num] = h[:, -1, :].cpu().numpy()
                     else:
                         rows = []
+                        excl = (
+                            {int(p) for p in exclude_positions}
+                            if exclude_positions is not None
+                            else ({0} if skip_first_token else set())
+                        )
                         for b in range(bs):
                             seq_start = pad_lens[b]
-                            if skip_first_token and (max_len - seq_start) > 1:
-                                seq_start += 1
-                            rows.append(h[b, seq_start:, :].mean(dim=0).cpu().numpy())
+                            seq_len = max_len - seq_start
+                            keep_idx = [
+                                seq_start + rel for rel in range(seq_len) if rel not in excl
+                            ]
+                            if not keep_idx:
+                                keep_idx = [max_len - 1]
+                            rows.append(h[b, keep_idx, :].mean(dim=0).cpu().numpy())
                         captured[l_num] = np.stack(rows, axis=0)
 
                 return _cap
