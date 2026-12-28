@@ -107,3 +107,48 @@ Every numbered demo supports a fast, zero-download `--tiny-cpu` mode (verified i
 uv run ruff check src/ tests/ examples/
 uv run pytest -q
 ```
+
+---
+
+## Citation
+
+```bibtex
+@software{genusa_platos_key_for_humans_2026,
+  author  = {Genusa, Stephen},
+  title   = {Plato's Key: Independent Replication and Procrustes Alignment Toolkit},
+  year    = {2026},
+  version = {0.12.1},
+  url     = {https://github.com/StephenGenusa/platos-key-for-humans}
+}
+```
+
+Please also cite the original work this repository replicates and builds on:
+
+```bibtex
+@misc{cheng_platos_key_2026,
+  author       = {Cheng, Vivien and Liu, Jerry and Yau, Morris and R{\'e}, Chris},
+  title        = {Plato's Key},
+  year         = {2026},
+  month        = nov,
+  howpublished = {Hazy Research blog, Stanford University},
+  url          = {https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key}
+}
+
+@misc{vernij2026platosimprint,
+  title        = {Plato's Imprint: Closed-Form Cross-Model Knowledge Transfer Across Language Models},
+  author       = {Vernij, Nick},
+  year         = {2026},
+  month        = nov,
+  howpublished = {Divergent Labs Technical Report},
+  url          = {https://github.com/divergentlabsxyz/platos-imprint}
+}
+
+@misc{platonic_grafting_2026,
+  title        = {Platonic Grafting: Plugging Capabilities Between Frozen LLMs},
+  author       = {113636xfh},
+  year         = {2026},
+  month        = dec,
+  howpublished = {Technical Report & Code (MIT License)},
+  url          = {https://github.com/113636xfh/platonic-grafting}
+}
+```
