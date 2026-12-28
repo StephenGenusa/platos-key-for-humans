@@ -1,11 +1,13 @@
-"""Plato's Key: donor-absent entity-memory sidecars for local LLMs.
+"""Plato's Key: cross-model representation alignment and donor-absent entity sidecars for local LLMs.
 
-The public API exposes only the parts that have proven useful:
-- closed-form Procrustes / PCA maps between model hidden spaces
-- extraction of donor/recipient keys
-- calibration Bridge and sidecar SubjectDeltaBank build/serve
-- entity matching via Aho–Corasick + optional context gating
-- OpenAI-compatible sidecar serving
+Public modules include:
+- closed-form Procrustes, read-aware, soft-whitened, Bures-Wasserstein, Ridge, and orthogonal-damped maps
+- multi-layer trajectory alignment, multi-donor pooling, and disjoint-entity hub validation
+- donor-absent SubjectDeltaBank distillation, Aho-Corasick matching, and OpenAI-compatible sidecar serving
+- sequential Woodbury null-space weight consolidation and Next-Token Diff KL transfer
+- zero-label MeanShift/MultiDepth probe transfer, LOFO averaging, and Topic Orthogonalization
+- unpaired FastICA + co-activation QAP alignment, Prefix-KV cassettes, pre-RoPE KV tools,
+  cross-modal bridges, and gradient-free PK-Audit unlearning diagnostics
 """
 
 from importlib import metadata as _metadata
