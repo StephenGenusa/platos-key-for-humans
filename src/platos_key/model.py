@@ -795,6 +795,7 @@ class HFModelAdapter:
         early_stop_answer: str | None = None,
         position: PatchPosition = "subject",
         last_patch: tuple[int, ArrayLike] | Sequence[tuple[int, ArrayLike]] | None = None,
+        mask_earlier_subject_tokens: bool = False,
     ) -> RunResult:
         """Run prompt prefill (optionally extracting/patching residual states) + greedy decode.
 
@@ -823,6 +824,17 @@ class HFModelAdapter:
         elif position != "subject":
             raise ValueError(f"Unknown position: {position!r}")
 
+        if mask_earlier_subject_tokens:
+            # Compute unmodified RoPE position_ids before masking earlier subject tokens.
+            enc = dict(enc)
+            if "attention_mask" not in enc or enc["attention_mask"] is None:
+                enc["attention_mask"] = torch.ones((1, seq_len), device=self.device, dtype=torch.long)
+            else:
+                enc["attention_mask"] = enc["attention_mask"].clone()
+            enc["position_ids"] = torch.arange(seq_len, device=enc["input_ids"].device, dtype=torch.long).unsqueeze(0)
+            m_start = max(1, start_pos)
+            if m_start < pos:
+                enc["attention_mask"][0, m_start:pos] = 0
         handles: list[torch.utils.hooks.RemovableHandle] = []
         captured: dict[int, NDArray[np.float32]] = {}
 
@@ -1280,6 +1292,7 @@ class HFModelAdapter:
         position: PatchPosition = "subject",
         last_patch: tuple[int, ArrayLike] | Sequence[tuple[int, ArrayLike]] | None = None,
         prefix_mask: bool = False,
+        mask_earlier_subject_tokens: bool = False,
         patch_mode: Literal["replace", "add", "blend"] = "replace",
         patch_alpha: float = 1.0,
     ) -> list[RunResult]:
@@ -1311,6 +1324,7 @@ class HFModelAdapter:
             raise ValueError(f"Unknown patch_span: {patch_span!r}; expected 'last' or 'all'.")
         if patch_mode not in ("replace", "add", "blend"):
             raise ValueError(f"Unknown patch_mode: {patch_mode!r}; expected 'replace', 'add', or 'blend'.")
+        prefix_mask = bool(prefix_mask or mask_earlier_subject_tokens)
         if patch_mode == "blend" and not (0.0 <= patch_alpha <= 1.0):
             raise ValueError(f"patch_alpha must be in [0, 1] for patch_mode='blend', got {patch_alpha}")
         bsz = len(prompts)

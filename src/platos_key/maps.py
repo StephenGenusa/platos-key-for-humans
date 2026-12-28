@@ -1779,3 +1779,194 @@ class SufficientStats:
             obj.yty = np.asarray(d["yty"], dtype=np.float64)
             return obj
 
+
+def pool_mapped_states(
+    mapped_list: list[ArrayLike] | tuple[ArrayLike, ...],
+    *,
+    weights: ArrayLike | None = None,
+    rescale_to_mean_norm: bool = True,
+) -> FloatArray:
+    """Average mapped donor states across ``K`` donors with optional post-average norm rescaling.
+
+    Averaging multiple imperfectly correlated donor keys shrinks vector norms;
+    when ``rescale_to_mean_norm=True`` (default), each pooled vector is rescaled
+    back to the weighted mean L2 norm of the input donors' vectors.
+    """
+    if not mapped_list:
+        raise ValueError("mapped_list must be non-empty.")
+    arrays = [np.asarray(m, dtype=np.float64) for m in mapped_list]
+    single = arrays[0].ndim == 1
+    if single:
+        arrays = [a[None, :] for a in arrays]
+    ref_shape = arrays[0].shape
+    for idx, a in enumerate(arrays):
+        if a.ndim != 2 or a.shape != ref_shape:
+            raise ValueError(f"mapped_list[{idx}] shape {a.shape} != expected {ref_shape}")
+
+    k = len(arrays)
+    if weights is None:
+        w = np.full(k, 1.0 / k, dtype=np.float64)
+    else:
+        w = np.asarray(weights, dtype=np.float64)
+        if w.shape != (k,) or np.any(w < 0.0) or float(w.sum()) <= 0.0:
+            raise ValueError(f"weights must be non-negative with shape ({k},) and positive sum.")
+        w = w / float(w.sum())
+
+    stacked = np.stack(arrays, axis=0)  # (K, N, d)
+    pooled = np.tensordot(w, stacked, axes=([0], [0]))  # (N, d)
+
+    if rescale_to_mean_norm:
+        donor_norms = np.linalg.norm(stacked, axis=2)  # (K, N)
+        target_norms = w @ donor_norms  # (N,)
+        pooled_norms = np.linalg.norm(pooled, axis=1)  # (N,)
+        factors = np.where(pooled_norms > 1e-12, target_norms / np.maximum(pooled_norms, 1e-12), 1.0)
+        pooled = pooled * factors[:, None]
+
+    return pooled[0] if single else pooled
+
+
+def _mean_centered_cosine(pred: FloatArray, target: FloatArray) -> float:
+    pc = pred - pred.mean(axis=0, keepdims=True)
+    tc = target - target.mean(axis=0, keepdims=True)
+    pn = np.linalg.norm(pc, axis=1, keepdims=True)
+    tn = np.linalg.norm(tc, axis=1, keepdims=True)
+    cos = np.sum((pc / np.maximum(pn, 1e-12)) * (tc / np.maximum(tn, 1e-12)), axis=1)
+    return float(np.mean(cos))
+
+
+def validate_hub_disjoint(
+    model_keys: dict[str, ArrayLike],
+    *,
+    group_ids: list[Any] | tuple[Any, ...] | None = None,
+    dim: int = 256,
+    eval_frac: float = 0.20,
+    seed: int = 0,
+) -> dict[str, Any]:
+    """Validate GPA hubs and 2-hop chains on strictly disjoint entity halves vs. identity/Gaussian nulls.
+
+    Shared-fact hub fits allow even a zero-content fact-ID identity matrix hub to
+    score artificially high. Splitting anchors into disjoint entity halves
+    (``half_a`` for donor attachment, ``half_b`` for recipient attachment) exposes
+    whether models genuinely align through the shared hub space.
+    """
+    names = list(model_keys.keys())
+    if len(names) < 3:
+        raise ValueError("validate_hub_disjoint requires at least 3 models.")
+    mats = {m: _as_2d_float64(model_keys[m], m) for m in names}
+    n = mats[names[0]].shape[0]
+    for m, mat in mats.items():
+        if mat.shape[0] != n:
+            raise ValueError(f"All models must share sample count {n}; {m} has {mat.shape[0]}")
+
+    rng = np.random.default_rng(seed)
+    if group_ids is None:
+        groups = [i for i in range(n)]
+    else:
+        if len(group_ids) != n:
+            raise ValueError(f"group_ids length {len(group_ids)} != sample count {n}")
+        groups = list(group_ids)
+
+    unique_groups = list(dict.fromkeys(groups))
+    perm_g = rng.permutation(len(unique_groups))
+    n_g = len(unique_groups)
+    n_eval_g = max(1, int(round(eval_frac * n_g)))
+    rem_g = n_g - n_eval_g
+    if rem_g < 4:
+        raise ValueError(f"Too few unique groups ({n_g}) for disjoint hub validation.")
+    n_half_a_g = rem_g // 2
+
+    eval_g = {unique_groups[i] for i in perm_g[:n_eval_g]}
+    half_a_g = {unique_groups[i] for i in perm_g[n_eval_g : n_eval_g + n_half_a_g]}
+    half_b_g = {unique_groups[i] for i in perm_g[n_eval_g + n_half_a_g :]}
+
+    eval_idx = np.asarray([i for i, g in enumerate(groups) if g in eval_g], dtype=np.int64)
+    half_a_idx = np.asarray([i for i, g in enumerate(groups) if g in half_a_g], dtype=np.int64)
+    half_b_idx = np.asarray([i for i, g in enumerate(groups) if g in half_b_g], dtype=np.int64)
+    n_min = min(len(half_a_idx), len(half_b_idx))
+    ha = half_a_idx[:n_min]
+    hb = half_b_idx[:n_min]
+    train_all = np.concatenate([ha, hb])
+
+    # 1. Shared-fact identity null (both donor & recipient fit to I_{n_min} on identical facts ha)
+    H_id = np.eye(n_min, dtype=np.float64)
+    m0, m1 = names[0], names[1]
+    id_fwd_shared = ProcrustesMap.fit(mats[m0][ha], H_id, scale_mode="frobenius")
+    id_rev_shared = ProcrustesMap.fit(H_id, mats[m1][ha], scale_mode="frobenius")
+    shared_id_cos = _mean_centered_cosine(
+        compose_maps(id_fwd_shared, id_rev_shared).transform(mats[m0][eval_idx]),
+        mats[m1][eval_idx],
+    )
+
+    # 2. Disjoint identity null (donor fits to I on ha, recipient fits from I on hb)
+    id_rev_disjoint = ProcrustesMap.fit(H_id, mats[m1][hb], scale_mode="frobenius")
+    disjoint_id_cos = _mean_centered_cosine(
+        compose_maps(id_fwd_shared, id_rev_disjoint).transform(mats[m0][eval_idx]),
+        mats[m1][eval_idx],
+    )
+
+    # 3. Disjoint Gaussian null hub
+    g_dim = min(dim, n_min, min(mat.shape[1] for mat in mats.values()))
+    H_gauss_a = rng.standard_normal((n_min, g_dim))
+    H_gauss_b = rng.standard_normal((n_min, g_dim))
+    g_fwd = ProcrustesMap.fit(mats[m0][ha], H_gauss_a, scale_mode="frobenius")
+    g_rev = ProcrustesMap.fit(H_gauss_b, mats[m1][hb], scale_mode="frobenius")
+    disjoint_gauss_cos = _mean_centered_cosine(
+        compose_maps(g_fwd, g_rev).transform(mats[m0][eval_idx]),
+        mats[m1][eval_idx],
+    )
+
+    # 4. Real GPA hub on strictly disjoint halves:
+    # Build consensus from all other models on train_all = ha || hb, then attach donor on ha only
+    # and recipient on hb only so donor and recipient never share a single training fact.
+    hub_cos_scores: list[float] = []
+    chain_cos_scores: list[float] = []
+    for i, donor in enumerate(names):
+        for j, recip in enumerate(names):
+            if i == j:
+                continue
+            others = [m for m in names if m not in (donor, recip)]
+            if len(others) >= 2:
+                hub = GeneralizedProcrustesHub.fit(
+                    {m: mats[m][train_all] for m in others},
+                    dim=dim,
+                    max_iter=20,
+                )
+                c_a = hub.consensus[:n_min]
+                c_b = hub.consensus[n_min:]
+            else:
+                # 3-model case: use the 3rd model's PCA coordinates as the hub space
+                mid = others[0]
+                mid_mat = mats[mid][train_all]
+                mid_c = mid_mat - mid_mat.mean(axis=0)
+                _, _, vt = np.linalg.svd(mid_c, full_matrices=False)
+                r_eff = min(dim, mid_c.shape[0], mid_c.shape[1])
+                c_all = mid_c @ vt[:r_eff].T
+                c_a = c_all[:n_min]
+                c_b = c_all[n_min:]
+
+            fwd = ProcrustesMap.fit(mats[donor][ha], c_a, scale_mode="frobenius")
+            rev = ProcrustesMap.fit(c_b, mats[recip][hb], scale_mode="frobenius")
+            hub_cos_scores.append(
+                _mean_centered_cosine(compose_maps(fwd, rev).transform(mats[donor][eval_idx]), mats[recip][eval_idx])
+            )
+
+            # 2-hop disjoint chain via first intermediate model
+            mid = others[0]
+            m_dm = ProcrustesMap.fit(mats[donor][ha], mats[mid][ha], scale_mode="frobenius")
+            m_mr = ProcrustesMap.fit(mats[mid][hb], mats[recip][hb], scale_mode="frobenius")
+            chain_cos_scores.append(
+                _mean_centered_cosine(compose_maps(m_dm, m_mr).transform(mats[donor][eval_idx]), mats[recip][eval_idx])
+            )
+
+    return {
+        "n_models": len(names),
+        "n_half_a": int(len(ha)),
+        "n_half_b": int(len(hb)),
+        "n_eval": int(len(eval_idx)),
+        "shared_fact_identity_null_cos": round(shared_id_cos, 6),
+        "disjoint_identity_null_cos": round(disjoint_id_cos, 6),
+        "disjoint_gaussian_null_cos": round(disjoint_gauss_cos, 6),
+        "disjoint_hub_mean_cos": round(float(np.mean(hub_cos_scores)), 6),
+        "disjoint_chain_mean_cos": round(float(np.mean(chain_cos_scores)), 6),
+        "n_pairs": len(hub_cos_scores),
+    }

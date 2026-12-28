@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Literal
@@ -17,6 +16,7 @@ from platos_key.maps import AffineMap, ProcrustesMap, _npz_path
 from platos_key.model import (
     HFModelAdapter,
 )
+from platos_key.trajectory import TrajectoryMap
 
 FloatArray = NDArray[np.float64]
 
@@ -265,6 +265,164 @@ class Bridge:
             )
 
 
+@dataclass
+class TrajectoryBridge:
+    """Multi-layer contiguous band bridge supporting trajectory swaps with earlier-subject masking."""
+
+    donor_model_id: str
+    recipient_model_id: str
+    trajectory_map: TrajectoryMap
+    metadata: dict[str, Any] = field(default_factory=dict)
+
+    def swap(
+        self,
+        donor_prompt: str,
+        subject: str,
+        *,
+        into: str,
+        target_subject: str,
+        alpha: float = 1.0,
+        patch_span: Literal["last", "all"] = "last",
+        mask_earlier_subject_tokens: bool = True,
+        max_new_tokens: int = 8,
+        donor: HFModelAdapter | None = None,
+        recipient: HFModelAdapter | None = None,
+        local_files_only: bool = False,
+        device: str | None = None,
+    ) -> SwapResult:
+        """Swap donor's multi-layer band trajectory for ``subject`` into recipient."""
+        if not (0.0 < alpha <= 1.0):
+            raise ValueError(f"alpha must be in (0, 1], got {alpha}")
+
+        eff_chat = bool(self.metadata.get("chat_mode", False))
+        eff_sys = self.metadata.get("system_prompt")
+        eff_prefix = str(self.metadata.get("prompt_prefix") or "")
+        donor_layers = sorted(set(self.trajectory_map.donor_layers))
+        recip_layers = self.trajectory_map.recipient_layers
+
+        owns_donor = donor is None
+        d_mod = donor or HFModelAdapter(
+            self.donor_model_id,
+            device=device,
+            local_files_only=local_files_only,
+            chat_mode=eff_chat,
+            system_prompt=eff_sys,
+            prompt_prefix=eff_prefix,
+        )
+        try:
+            d_res = d_mod.run(
+                donor_prompt,
+                subject,
+                max_new_tokens=max_new_tokens,
+                extract_layers=donor_layers,
+            )
+            assert d_res.keys is not None
+            mapped_patches = self.trajectory_map.transform(d_res.keys)
+        finally:
+            if owns_donor:
+                d_mod.unload()
+
+        owns_recip = recipient is None
+        r_mod = recipient or HFModelAdapter(
+            self.recipient_model_id,
+            device=device,
+            local_files_only=local_files_only,
+            chat_mode=eff_chat,
+            system_prompt=eff_sys,
+            prompt_prefix=eff_prefix,
+        )
+        try:
+            before_res = r_mod.run(
+                into,
+                target_subject,
+                max_new_tokens=max_new_tokens,
+                extract_layers=recip_layers if alpha < 1.0 else None,
+            )
+            if alpha < 1.0:
+                assert before_res.keys is not None
+                final_patches = [
+                    (lb, alpha * vec + (1.0 - alpha) * before_res.keys[lb].astype(np.float64))
+                    for lb, vec in mapped_patches
+                ]
+            else:
+                final_patches = mapped_patches
+            after_res = r_mod.run(
+                into,
+                target_subject,
+                max_new_tokens=max_new_tokens,
+                patch=final_patches,
+                patch_span=patch_span,
+                mask_earlier_subject_tokens=mask_earlier_subject_tokens,
+            )
+        finally:
+            if owns_recip:
+                r_mod.unload()
+
+        first_la, first_lb = self.trajectory_map.layer_pairs[0]
+        return SwapResult(
+            donor_prompt=donor_prompt,
+            donor_subject=subject,
+            donor_output=d_res.text.strip(),
+            recipient_prompt=into,
+            recipient_subject=target_subject,
+            before=before_res.text.strip(),
+            after=after_res.text.strip(),
+            layer_a=first_la,
+            layer_b=first_lb,
+            alpha=alpha,
+        )
+
+    def save(self, path: str | Path) -> Path:
+        p = _npz_path(path)
+        p.parent.mkdir(parents=True, exist_ok=True)
+        meta = {
+            "donor_model_id": self.donor_model_id,
+            "recipient_model_id": self.recipient_model_id,
+            "extra": self.metadata,
+            "map_kind": self.trajectory_map.map_kind,
+            "map_metadata": self.trajectory_map.metadata,
+        }
+        arrays: dict[str, Any] = {
+            "bridge_kind": "trajectory",
+            "layer_pairs": np.asarray(self.trajectory_map.layer_pairs, dtype=np.int64),
+            "bridge_meta": np.array(json.dumps(meta)),
+        }
+        for idx, (_la, lb) in enumerate(self.trajectory_map.layer_pairs):
+            aff = self.trajectory_map.maps[lb].to_affine()
+            arrays[f"w_{idx}"] = aff.weight
+            arrays[f"b_{idx}"] = aff.bias
+            arrays[f"m_{idx}"] = np.array(json.dumps(aff.metadata))
+        np.savez_compressed(p, **arrays)
+        return p
+
+    @classmethod
+    def load(cls, path: str | Path) -> TrajectoryBridge:
+        with np.load(path, allow_pickle=False) as d:
+            meta = json.loads(str(d["bridge_meta"]))
+            raw_pairs = np.asarray(d["layer_pairs"], dtype=np.int64)
+            pairs = [(int(r[0]), int(r[1])) for r in raw_pairs]
+            maps: dict[int, ProcrustesMap | AffineMap] = {}
+            for idx, (_la, lb) in enumerate(pairs):
+                maps[lb] = AffineMap(
+                    weight=np.asarray(d[f"w_{idx}"], dtype=np.float64),
+                    bias=np.asarray(d[f"b_{idx}"], dtype=np.float64),
+                    metadata=json.loads(str(d[f"m_{idx}"])),
+                )
+            tmap = TrajectoryMap(
+                layer_pairs=pairs,
+                maps=maps,
+                map_kind=str(meta.get("map_kind", "soft_whitened")),  # type: ignore[arg-type]
+                metadata=dict(meta.get("map_metadata", {})),
+            )
+            return cls(
+                donor_model_id=str(meta["donor_model_id"]),
+                recipient_model_id=str(meta["recipient_model_id"]),
+                trajectory_map=tmap,
+                metadata=dict(meta.get("extra", {})),
+            )
+
+
+@dataclass
 class SteeringVector:
     """A portable activation steering vector with one-line porting, context-manager apply, and batched decode."""
 
@@ -328,7 +486,6 @@ class SteeringVector:
             metadata={**self.metadata, "ported_from": self.model_id, "ported_from_layer": self.layer},
         )
 
-    @contextmanager
     def save(self, path: str | Path) -> Path:
         p = _npz_path(path)
         p.parent.mkdir(parents=True, exist_ok=True)

@@ -49,14 +49,14 @@ StorageFormat = Literal["int8", "int4", "fp16", "fp32", "pca_fp16"]
 GateMode = Literal["first_token_prob", "prefill_delta_ratio", "nll_or_refusal", "inhook_probe", "none"]
 AlphaSchedule = Literal["fixed", "power", "linear", "sigmoid"]
 PatchSpan = Literal["last", "all"]
-MergeMode = Literal["mean", "norm_matched", "agreement"]
+MergeMode = Literal["mean", "norm_matched", "post_norm_matched", "agreement"]
 ServeMentionPolicy = Literal["last", "first", "longest", "all"]
 _VALID_STORAGE: tuple[str, ...] = ("int8", "int4", "fp16", "fp32", "pca_fp16")
 _INT4_GROUP_SIZE: int = 64
 _VALID_GATES: tuple[str, ...] = ("first_token_prob", "prefill_delta_ratio", "nll_or_refusal", "inhook_probe", "none")
 _VALID_ALPHA_SCHEDULES: tuple[str, ...] = ("fixed", "power", "linear", "sigmoid")
 _VALID_PATCH_SPANS: tuple[str, ...] = ("last", "all")
-_VALID_MERGES: tuple[str, ...] = ("mean", "norm_matched", "agreement")
+_VALID_MERGES: tuple[str, ...] = ("mean", "norm_matched", "post_norm_matched", "agreement")
 _UNSET: Any = object()
 
 
@@ -1006,6 +1006,12 @@ class SubjectDeltaBank:
             w_act = w_act / w_act.sum()
             vecs_i = np.stack([per_bank_vecs[m][i] for m in active], axis=0).astype(np.float64)
             avg = (w_act[:, None] * vecs_i).sum(axis=0)
+            if mode == "post_norm_matched" and len(active) >= 2:
+                donor_norms = np.linalg.norm(vecs_i, axis=1)
+                target_norm = float(np.dot(w_act, donor_norms))
+                avg_norm = float(np.linalg.norm(avg))
+                if avg_norm > 1e-12:
+                    avg = avg * (target_norm / avg_norm)
             if need_cos and len(active) >= 2:
                 norms = np.linalg.norm(vecs_i, axis=1, keepdims=True)
                 unit = vecs_i / np.maximum(norms, 1e-12)
