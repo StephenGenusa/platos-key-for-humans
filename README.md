@@ -117,7 +117,7 @@ uv run pytest -q
   author  = {Genusa, Stephen},
   title   = {Plato's Key: Independent Replication and Procrustes Alignment Toolkit},
   year    = {2026},
-  version = {0.12.1},
+  version = {0.12.2},
   url     = {https://github.com/StephenGenusa/platos-key-for-humans}
 }
 ```

@@ -6,8 +6,8 @@ abstract: "Independent open-source implementation and empirical replication of H
 authors:
   - family-names: Genusa
     given-names: Stephen
-version: 0.8.5
-date-released: "2026-12-13"
+version: 0.12.2
+date-released: "2026-12-27"
 license: MIT
 repository-code: "https://github.com/StephenGenusa/platos-key-for-humans"
 url: "https://github.com/StephenGenusa/platos-key-for-humans"
