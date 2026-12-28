@@ -1,0 +1,269 @@
+{
+  "schema": 1,
+  "created": "2026-12-28T04:09:14Z",
+  "git_commit": "8b0fec6f825978719faa3b34e7b28ba5efc3e647",
+  "dirty": true,
+  "generator": "examples/bench_consolidation_probes_kv_audit.py --dataset archive/research/counterfact.json --n-facts 2400 --n-imprint 25 --seed 42 --out benchmarks/consolidation_probes_kv_audit.json",
+  "description": "GPU empirical validation on CounterFact across real cross-family models (Llama-3.1-8B, Mistral-7B-v0.1, Qwen2.5-7B -> Qwen2.5-3B-Instruct, plus Qwen2.5-1.5B-Instruct): validates sequential Woodbury null-space weight consolidation (donor-OFF vs shuffled and random-rotation imprint controls), Next-Token Diff KL (alpha=0 identity vs alpha=1), zero-label MeanShift/MultiDepth/LOFO probe transfer + unlabeled negative-only threshold calibration + random-direction AUROC bar, unpaired FastICA+QAP alignment vs paired Procrustes, Prefix-KV cassette routing, pre-RoPE KV 3-bit packing + Two-Block PLS, and 3-layer PK-Audit.",
+  "elapsed_seconds": 457.6,
+  "environment": {
+    "python": "3.12.16",
+    "platos_key": "0.12.1",
+    "torch": "2.15.0",
+    "transformers": "5.26.0",
+    "numpy": "2.5.5",
+    "device": "NVIDIA GeForce RTX 4090"
+  },
+  "dataset": {
+    "name": "CounterFact",
+    "path": "archive/research/counterfact.json",
+    "sha256": "d017056125178a13728594e66a801357a8db9ed7973a7425554bb4271de9fc6f",
+    "total_loaded": 21232,
+    "sampled_n": 2400,
+    "train_n": 1731,
+    "clean_train_n": 1731,
+    "val_n": 239,
+    "test_n": 430,
+    "subject_overlap_train_test": 0
+  },
+  "protocol": {
+    "split_function": "split_by_subject",
+    "train_frac": 0.72,
+    "val_frac": 0.1,
+    "test_frac": 0.18,
+    "seed": 42,
+    "match_mode": "first_clause",
+    "position": "subject"
+  },
+  "models": {
+    "recipient": {
+      "model_id": "Qwen/Qwen2.5-3B-Instruct",
+      "hidden_size": 2048,
+      "num_layers": 36,
+      "dtype": "bfloat16",
+      "post_mlp_layernorm_detected": false,
+      "post_mlp_layernorm_modules": []
+    },
+    "donor_llama": {
+      "model_id": "meta-llama/Llama-3.1-8B",
+      "hidden_size": 4096,
+      "num_layers": 32,
+      "dtype": "bfloat16"
+    },
+    "donor_mistral": {
+      "model_id": "mistralai/Mistral-7B-v0.1",
+      "hidden_size": 4096,
+      "num_layers": 32,
+      "dtype": "bfloat16"
+    },
+    "donor_qwen7b": {
+      "model_id": "Qwen/Qwen2.5-7B",
+      "hidden_size": 3584,
+      "num_layers": 28,
+      "dtype": "bfloat16"
+    },
+    "next_token_diff_model": {
+      "model_id": "Qwen/Qwen2.5-1.5B-Instruct",
+      "dtype": "bfloat16"
+    }
+  },
+  "results": {
+    "woodbury_consolidation_and_next_token_diff": {
+      "post_mlp_layernorm_detected": false,
+      "woodbury_consolidation": {
+        "layers": [
+          10,
+          11,
+          12,
+          13,
+          14
+        ],
+        "n_imprint_facts": 25,
+        "n_bg_keys": 250,
+        "n_retain_eval": 100,
+        "mean_rel_weight_update": 0.072225,
+        "per_layer_rel_update": {
+          "10": 0.103578,
+          "11": 0.068345,
+          "12": 0.065228,
+          "13": 0.062784,
+          "14": 0.061189
+        },
+        "baseline_before": {
+          "imprint_target": {
+            "hits": 0,
+            "tested": 25,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.1332
+            ]
+          },
+          "retain_untouched": {
+            "hits": 100,
+            "tested": 100,
+            "rate": 1.0,
+            "ci95": [
+              0.963,
+              1.0
+            ]
+          }
+        },
+        "woodbury_donor_off": {
+          "imprint_target": {
+            "hits": 7,
+            "tested": 25,
+            "rate": 0.28,
+            "ci95": [
+              0.1428,
+              0.4758
+            ]
+          },
+          "retain_untouched": {
+            "hits": 96,
+            "tested": 100,
+            "rate": 0.96,
+            "ci95": [
+              0.9016,
+              0.9843
+            ]
+          }
+        },
+        "control_shuffled_imprint": {
+          "imprint_target": {
+            "hits": 1,
+            "tested": 25,
+            "rate": 0.04,
+            "ci95": [
+              0.0071,
+              0.1954
+            ]
+          },
+          "retain_untouched": {
+            "hits": 95,
+            "tested": 100,
+            "rate": 0.95,
+            "ci95": [
+              0.8882,
+              0.9785
+            ]
+          }
+        },
+        "control_random_rotation_imprint": {
+          "imprint_target": {
+            "hits": 3,
+            "tested": 25,
+            "rate": 0.12,
+            "ci95": [
+              0.0417,
+              0.2996
+            ]
+          }
+        }
+      },
+      "next_token_diff_kl": {
+        "model_id": "Qwen/Qwen2.5-1.5B-Instruct",
+        "n_diff_records": 8,
+        "alpha_zero_identity_max_weight_drift": 0.0,
+        "alpha_zero_initial_kl": 0.0,
+        "alpha_one_initial_kl": 4.93831,
+        "alpha_one_final_kl": 0.797867,
+        "alpha_one_kl_decreased": true
+      }
+    },
+    "zero_label_probe_transfer": {
+      "task": "counterfact_geography_vs_non_geography",
+      "counts": {
+        "train_pos": 1360,
+        "train_neg": 371,
+        "val_neg_calibration": 41,
+        "test_pos": 349,
+        "test_neg": 81
+      },
+      "native_target_auroc": 0.7685,
+      "random_direction_95pct_bar": 0.6026,
+      "zero_label_ported_llama31_auroc": 0.795,
+      "zero_label_ported_mistral7b_auroc": 0.7929,
+      "zero_label_ported_qwen25_7b_auroc": 0.7775,
+      "zero_label_lofo_3family_auroc": 0.789,
+      "zero_label_multidepth_3layer_auroc": 0.8033,
+      "threshold_calibration": {
+        "target_fpr": 0.05,
+        "uncalibrated_donor_threshold": 0.4773,
+        "uncalibrated_test_fpr": 0.1235,
+        "calibrated_target_threshold": 0.9364,
+        "calibrated_test_fpr": 0.0494,
+        "calibrated_test_tpr": 0.3209
+      },
+      "topic_orthogonalization": {
+        "residual_dot": 6.904199434387692e-16,
+        "norm_preserved": true
+      }
+    },
+    "unpaired_fastica_qap_alignment": {
+      "train_n_unpaired": 1731,
+      "val_n": 239,
+      "k_ica": 32,
+      "unpaired": {
+        "confidence": 0.0059,
+        "haar_p999": 0.0086,
+        "beats_haar_p999": false,
+        "n_trusted_dirs": 31,
+        "val_retrieval_top1": 0.0042,
+        "val_mean_cosine": 0.0407
+      },
+      "paired_procrustes_reference": {
+        "val_retrieval_top1": 0.8912,
+        "val_mean_cosine": 0.3515
+      },
+      "control_haar_random_rotation": {
+        "val_retrieval_top1": 0.0,
+        "val_mean_cosine": -0.0017
+      }
+    },
+    "prefix_kv_cassette_routing": {
+      "cassette_layers": 36,
+      "cassette_prefix_tokens": 14,
+      "cassette_integrity_ok": true,
+      "geo_routed_hits": 0,
+      "geo_tested": 20,
+      "nongeo_unpatched_hits": 19,
+      "nongeo_sha256_identical_hits": 19,
+      "nongeo_tested": 20
+    },
+    "pre_rope_kv_pls_and_3bit_quantization": {
+      "rope_long_pos_roundtrip_max_err": 3.552713678800501e-15,
+      "quant_3bit_cosine": 0.9199,
+      "quant_3bit_compression_vs_fp32": 10.45,
+      "two_block_pls_kv_val_cosine": 0.2286,
+      "two_block_pls_top5_canonical_corr": [
+        0.9999,
+        0.9998,
+        0.9997,
+        0.9995,
+        0.9991
+      ]
+    },
+    "pk_audit_unlearning": {
+      "layers": [
+        11,
+        12,
+        13
+      ],
+      "mechanism": "broken_key",
+      "retain_train_n": 1731,
+      "base_hits": 6,
+      "base_tested": 20,
+      "base_acc": 0.3,
+      "rand_q_hits": 4,
+      "rand_q_tested": 20,
+      "rand_q_acc": 0.2,
+      "pk_hits": 14,
+      "pk_tested": 20,
+      "pk_acc": 0.7,
+      "never_seen_hits": null,
+      "never_seen_tested": null,
+      "never_seen_acc": null
+    }
+  }
+}
