@@ -39,7 +39,18 @@ from platos_key.utils import (
     clamp_coordinate_outliers,
     filter_norm_outliers,
 )
-from platos_key.maps import KeyMap, PCACompressedMap, ProcrustesMap, ScaleMode
+from platos_key.maps import (
+    KeyMap,
+    PCACompressedMap,
+    ProcrustesMap,
+    ScaleMode,
+    SufficientStats,
+    fit_bures_wasserstein_map,
+    fit_deviation_norm_ridge,
+    fit_read_aware_procrustes,
+    fit_ridge_map,
+    fit_soft_whitened_procrustes,
+)
 from platos_key.model import HFModelAdapter
 from platos_key.subject_bank import (
     MergeMode,
@@ -446,6 +457,98 @@ def fit_subject_space_map(
         metrics["channel_standardized"] = bool(mp.channel_scale is not None)
         metrics["donor_channel_standardized"] = bool(mp.donor_channel_scale is not None)
     return mp, metrics
+
+
+def fit_full_rank_anchors(
+    donor_states: NDArray[np.floating],
+    recip_states: NDArray[np.floating],
+    *,
+    map_kind: Literal[
+        "procrustes",
+        "soft_whitened",
+        "read_aware",
+        "ridge",
+        "ridge_rescaled",
+        "deviation_norm_ridge",
+        "bures_wasserstein",
+    ] = "procrustes",
+    min_rank_ratio: float = 1.0,
+    max_norm_ratio: float = 5.0,
+    use_streaming: bool = False,
+    chunk_size: int = 2048,
+    scale_mode: ScaleMode = "frobenius",
+    alpha: float = 0.5,
+    gamma: float = 0.02,
+    ridge_alpha: float = 1.0,
+    tau: float = 1e-3,
+    gain_a: NDArray[np.floating] | None = None,
+    gain_b: NDArray[np.floating] | None = None,
+    metadata: dict[str, Any] | None = None,
+) -> tuple[KeyMap, dict[str, Any]]:
+    """Fit an alignment map on large generic/unlabeled anchor pools with rank-adequacy diagnostics.
+
+    Avoids low-rank norm shrinkage caused by fitting ``d``-dimensional rotations on
+    small jointly-recalled fact subsets (``N << d``). Reports ``rank_ratio = n_clean / min(d_a, d_b)``
+    and ``is_full_rank = rank_ratio >= min_rank_ratio``.
+    """
+    d_arr = np.asarray(donor_states, dtype=np.float64)
+    r_arr = np.asarray(recip_states, dtype=np.float64)
+    if d_arr.ndim != 2 or r_arr.ndim != 2 or d_arr.shape[0] != r_arr.shape[0]:
+        raise ValueError(f"Anchor state shape mismatch: donor={d_arr.shape}, recip={r_arr.shape}")
+
+    clean = filter_norm_outliers({0: d_arr}, max_norm_ratio=max_norm_ratio) & filter_norm_outliers(
+        {0: r_arr}, max_norm_ratio=max_norm_ratio
+    )
+    idx = np.flatnonzero(clean)
+    if len(idx) < 2:
+        raise ValueError(f"Too few clean anchors ({len(idx)}) after outlier filtering.")
+
+    d_clean = d_arr[idx]
+    r_clean = r_arr[idx]
+    n_clean = int(len(idx))
+    d_a, d_b = int(d_clean.shape[1]), int(r_clean.shape[1])
+    rank_ratio = float(n_clean) / float(min(d_a, d_b))
+    is_full_rank = bool(rank_ratio >= float(min_rank_ratio))
+
+    mp: KeyMap
+    if use_streaming and map_kind in ("procrustes", "ridge", "ridge_rescaled"):
+        stats = SufficientStats(d_a, d_b, metadata=metadata)
+        for s0 in range(0, n_clean, max(1, int(chunk_size))):
+            stats.update(d_clean[s0 : s0 + chunk_size], r_clean[s0 : s0 + chunk_size])
+        if map_kind == "procrustes":
+            mp = stats.fit_procrustes(scale_mode=scale_mode, metadata=metadata)
+        else:
+            mp = stats.fit_ridge(
+                alpha=ridge_alpha, rescale=(map_kind == "ridge_rescaled"), metadata=metadata
+            )
+    elif map_kind == "procrustes":
+        mp = ProcrustesMap.fit(d_clean, r_clean, scale_mode=scale_mode, metadata=metadata)
+    elif map_kind == "soft_whitened":
+        mp = fit_soft_whitened_procrustes(d_clean, r_clean, alpha=alpha, gamma=gamma, metadata=metadata)
+    elif map_kind == "read_aware":
+        mp = fit_read_aware_procrustes(
+            d_clean, r_clean, gain_a=gain_a, gain_b=gain_b, scale_mode=scale_mode, metadata=metadata
+        )
+    elif map_kind in ("ridge", "ridge_rescaled"):
+        mp = fit_ridge_map(d_clean, r_clean, alpha=ridge_alpha, rescale=(map_kind == "ridge_rescaled"))
+    elif map_kind == "deviation_norm_ridge":
+        mp = fit_deviation_norm_ridge(d_clean, r_clean, alpha=ridge_alpha, metadata=metadata)
+    elif map_kind == "bures_wasserstein":
+        mp = fit_bures_wasserstein_map(d_clean, r_clean, tau=tau, metadata=metadata)
+    else:
+        raise ValueError(f"Unknown map_kind: {map_kind!r}")
+
+    info: dict[str, Any] = {
+        "map_kind": map_kind,
+        "total_anchors": int(d_arr.shape[0]),
+        "clean_anchors": n_clean,
+        "d_in": d_a,
+        "d_out": d_b,
+        "rank_ratio": round(rank_ratio, 4),
+        "is_full_rank": is_full_rank,
+        "used_streaming": bool(use_streaming and map_kind in ("procrustes", "ridge", "ridge_rescaled")),
+    }
+    return mp, info
 
 
 @dataclass

@@ -48,6 +48,7 @@ from platos_key.distill import (
     SubjectCatalog,
     default_recipient_layer,
     distill_subject_bank,
+    fit_full_rank_anchors,
     fit_subject_space_map,
     load_aliases_file,
     load_subject_catalog,
@@ -86,14 +87,22 @@ from platos_key.hub import (
 from platos_key.maps import random_semi_orthogonal
 from platos_key.maps import (
     AffineMap,
+    DeviationNormRidgeMap,
     GeneralizedProcrustesHub,
     KeyMap,
     LocalProcrustesMap,
+    OrthogonalDampedMap,
     PCACompressedMap,
     ProcrustesMap,
     ScaleMode,
     SufficientStats,
+    compute_read_aware_scales,
+    dampen_orthogonal_residual,
+    fit_bures_wasserstein_map,
+    fit_deviation_norm_ridge,
+    fit_read_aware_procrustes,
     fit_ridge_map,
+    fit_soft_whitened_procrustes,
     fit_whitened_rotation_map,
     random_rotation_control,
 )
@@ -139,4 +148,4 @@ from platos_key.utils import (
 
 __version__ = _metadata.version("platos-key-for-humans")
 
-__all__ = ['AffineMap', 'ArtifactStore', 'AssistResult', 'BankAdapter', 'Bridge', 'COUNTERFACT_SHA256', 'COUNTERFACT_URL', 'ConceptBank', 'ContextGateDecision', 'ContextGatedMatcher', 'CoordinateOutlierReport', 'DEFAULT_COMMON_STOPWORDS', 'DEFAULT_COMPLETION_EXCLUDED_ANSWERS', 'DEFAULT_COMPLETION_EXCLUDED_SUBJECTS', 'DEFAULT_COMPLETION_PREFIX', 'DEFAULT_HF_CUDA_IMAGE', 'DEFAULT_HF_PACKAGE_SPEC', 'DistillConfig', 'EvalBankConfig', 'ExtractedKeys', 'Fact', 'FlavorSelection', 'GeneralizedProcrustesHub', 'HFModelAdapter', 'HFPipelinePlan', 'InHookUncertaintyGate', 'InspectResult', 'KeyMap', 'LocalProcrustesMap', 'PCACompressedMap', 'PipelineConfig', 'PipelineProgress', 'ProcrustesMap', 'ResourceEstimate', 'RuntimeMode', 'ScaleMode', 'SidecarConfig', 'SidecarService', 'StagePlan', 'StateArchive', 'SteeringVector', 'SubjectCatalog', 'SubjectDeltaBank', 'SubjectMatch', 'SubjectMatcher', 'SufficientStats', 'SwapResult', 'TIERED_COMMON_WORDS', '__version__', 'answer_in_subject', 'audit_coordinate_outliers', 'bench', 'build_few_shot_prompt', 'build_hf_job_commands', 'catalog_fingerprint', 'clamp_coordinate_outliers', 'create_sidecar_server', 'default_recipient_layer', 'detect_artifact_type', 'distill_subject_bank', 'download_counterfact', 'ensure_facts', 'evaluate_subject_bank', 'extract_keys_for_facts', 'extract_subject_states', 'fact_matches', 'filter_answer_in_subject', 'filter_norm_outliers', 'filter_position_mask', 'finalize_bio_judge_artifact', 'fit_ridge_map', 'fit_subject_space_map', 'fit_whitened_rotation_map', 'format_duration', 'format_hf_plan_table', 'format_pipeline_error', 'from_hub', 'is_abstention', 'is_answer_settled', 'is_mcq_collapse', 'is_qualified_symbol', 'list_hub_artifacts', 'load_aliases_file', 'load_artifact', 'load_counterfact', 'load_facts_jsonl', 'load_popqa', 'load_subject_catalog', 'load_subject_list', 'matches_answer', 'needs_neutral_prefix', 'parse_donor_spec', 'plan_hf_pipeline', 'proportional_layer', 'publish_artifacts_to_space', 'push_to_hub', 'random_rotation_control', 'random_semi_orthogonal', 'resolve_neutral_prefix', 'retrieval_top1', 'run_hf_pipeline', 'run_pipeline', 'same_relation_candidates', 'sample_swap_partners', 'save_facts_jsonl', 'select_optimal_hf_flavor', 'split_by_answer', 'split_by_subject', 'stage_pipeline_inputs']
+__all__ = ['AffineMap', 'ArtifactStore', 'AssistResult', 'BankAdapter', 'Bridge', 'COUNTERFACT_SHA256', 'COUNTERFACT_URL', 'ConceptBank', 'ContextGateDecision', 'ContextGatedMatcher', 'CoordinateOutlierReport', 'DEFAULT_COMMON_STOPWORDS', 'DEFAULT_COMPLETION_EXCLUDED_ANSWERS', 'DEFAULT_COMPLETION_EXCLUDED_SUBJECTS', 'DEFAULT_COMPLETION_PREFIX', 'DEFAULT_HF_CUDA_IMAGE', 'DEFAULT_HF_PACKAGE_SPEC', 'DeviationNormRidgeMap', 'DistillConfig', 'EvalBankConfig', 'ExtractedKeys', 'Fact', 'FlavorSelection', 'GeneralizedProcrustesHub', 'HFModelAdapter', 'HFPipelinePlan', 'InHookUncertaintyGate', 'InspectResult', 'KeyMap', 'LocalProcrustesMap', 'OrthogonalDampedMap', 'PCACompressedMap', 'PipelineConfig', 'PipelineProgress', 'ProcrustesMap', 'ResourceEstimate', 'RuntimeMode', 'ScaleMode', 'SidecarConfig', 'SidecarService', 'StagePlan', 'StateArchive', 'SteeringVector', 'SubjectCatalog', 'SubjectDeltaBank', 'SubjectMatch', 'SubjectMatcher', 'SufficientStats', 'SwapResult', 'TIERED_COMMON_WORDS', '__version__', 'answer_in_subject', 'audit_coordinate_outliers', 'bench', 'build_few_shot_prompt', 'build_hf_job_commands', 'catalog_fingerprint', 'clamp_coordinate_outliers', 'compute_read_aware_scales', 'create_sidecar_server', 'dampen_orthogonal_residual', 'default_recipient_layer', 'detect_artifact_type', 'distill_subject_bank', 'download_counterfact', 'ensure_facts', 'evaluate_subject_bank', 'extract_keys_for_facts', 'extract_subject_states', 'fact_matches', 'filter_answer_in_subject', 'filter_norm_outliers', 'filter_position_mask', 'finalize_bio_judge_artifact', 'fit_bures_wasserstein_map', 'fit_deviation_norm_ridge', 'fit_full_rank_anchors', 'fit_read_aware_procrustes', 'fit_ridge_map', 'fit_soft_whitened_procrustes', 'fit_subject_space_map', 'fit_whitened_rotation_map', 'format_duration', 'format_hf_plan_table', 'format_pipeline_error', 'from_hub', 'is_abstention', 'is_answer_settled', 'is_mcq_collapse', 'is_qualified_symbol', 'list_hub_artifacts', 'load_aliases_file', 'load_artifact', 'load_counterfact', 'load_facts_jsonl', 'load_popqa', 'load_subject_catalog', 'load_subject_list', 'matches_answer', 'needs_neutral_prefix', 'parse_donor_spec', 'plan_hf_pipeline', 'proportional_layer', 'publish_artifacts_to_space', 'push_to_hub', 'random_rotation_control', 'random_semi_orthogonal', 'resolve_neutral_prefix', 'retrieval_top1', 'run_hf_pipeline', 'run_pipeline', 'same_relation_candidates', 'sample_swap_partners', 'save_facts_jsonl', 'select_optimal_hf_flavor', 'split_by_answer', 'split_by_subject', 'stage_pipeline_inputs']

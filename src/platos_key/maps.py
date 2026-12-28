@@ -749,6 +749,436 @@ def fit_whitened_rotation_map(
     )
 
 
+def compute_read_aware_scales(
+    X: ArrayLike,
+    norm_gain: ArrayLike | None = None,
+    *,
+    clip_range: tuple[float, float] = (1.0 / 16.0, 16.0),
+) -> FloatArray:
+    """Compute read-aware per-coordinate unit scales ``t_i = sqrt(g_i / sigma_i)``.
+
+    Uses next-block input-normalization gains ``g_i`` (defaulting to ``1.0`` when
+    unavailable, e.g., models without pre-norm) and per-coordinate activation
+    standard deviations ``sigma_i``, clipped relative to the median scale to
+    prevent numerical blow-up on dead coordinates.
+    """
+    arr = _as_2d_float64(X, "X")
+    d = arr.shape[1]
+    stds = arr.std(axis=0)
+    med_std = float(np.median(stds))
+    floor = max(1e-6 * med_std, 1e-12)
+    sigma = np.maximum(stds, floor)
+
+    if norm_gain is None:
+        gain = np.ones(d, dtype=np.float64)
+    else:
+        gain = np.abs(np.asarray(norm_gain, dtype=np.float64))
+        if gain.shape != (d,):
+            raise ValueError(f"norm_gain must have shape ({d},), got {gain.shape}")
+        med_g = float(np.median(gain))
+        gain = np.maximum(gain, max(1e-6 * med_g, 1e-12))
+
+    raw = np.sqrt(gain / sigma)
+    med_t = float(np.median(raw))
+    if med_t > 0.0:
+        lo, hi = float(clip_range[0]), float(clip_range[1])
+        raw = np.clip(raw, lo * med_t, hi * med_t)
+    return raw.astype(np.float64)
+
+
+def fit_read_aware_procrustes(
+    Z_a: ArrayLike,
+    Z_b: ArrayLike,
+    *,
+    gain_a: ArrayLike | None = None,
+    gain_b: ArrayLike | None = None,
+    clip_range: tuple[float, float] = (1.0 / 16.0, 16.0),
+    scale_mode: ScaleMode = "frobenius",
+    metadata: dict[str, Any] | None = None,
+) -> AffineMap:
+    """Fit orthogonal Procrustes in read-aware scaled coordinates and fold back to an AffineMap."""
+    A_raw = _as_2d_float64(Z_a, "Z_a")
+    B_raw = _as_2d_float64(Z_b, "Z_b")
+    if A_raw.shape[0] != B_raw.shape[0]:
+        raise ValueError(f"Sample count mismatch: {A_raw.shape[0]} vs {B_raw.shape[0]}")
+
+    mu_a = A_raw.mean(axis=0)
+    mu_b = B_raw.mean(axis=0)
+    t_a = compute_read_aware_scales(A_raw, norm_gain=gain_a, clip_range=clip_range)
+    t_b = compute_read_aware_scales(B_raw, norm_gain=gain_b, clip_range=clip_range)
+
+    A_scaled = (A_raw - mu_a) * t_a[None, :]
+    B_scaled = (B_raw - mu_b) * t_b[None, :]
+    core = ProcrustesMap.fit(A_scaled, B_scaled, scale_mode=scale_mode)
+
+    # y_hat = mu_b + diag(1 / t_b) @ (s * R) @ diag(t_a) @ (x - mu_a)
+    W = (core.scale / t_b[:, None]) * core.rotation * t_a[None, :]
+    b = mu_b - W @ mu_a
+    meta = {
+        **(metadata or {}),
+        "map": "read_aware_procrustes",
+        "scale_mode": scale_mode,
+        "scale": float(core.scale),
+        "clip_range": [float(clip_range[0]), float(clip_range[1])],
+    }
+    return AffineMap(weight=W, bias=b, metadata=meta)
+
+
+def fit_soft_whitened_procrustes(
+    Z_a: ArrayLike,
+    Z_b: ArrayLike,
+    *,
+    alpha: float = 0.5,
+    gamma: float = 0.02,
+    rescale: bool = True,
+    metadata: dict[str, Any] | None = None,
+) -> AffineMap:
+    """Fit spectrally damped whitened Procrustes map ``M = s * C_b^{+a/2} R C_a^{-a/2}``.
+
+    Generalizes both pure orthogonal Procrustes (``alpha=0.0``) and full ZCA
+    whitened rotation (``alpha=1.0``), using scale-relative eigenvalue damping
+    ``gamma_0 = gamma * mean(eigvals)`` to rescue anisotropic / no-BOS spaces.
+    """
+    if not (0.0 <= float(alpha) <= 1.0):
+        raise ValueError(f"alpha must be in [0, 1], got {alpha}")
+    if float(gamma) <= 0.0:
+        raise ValueError(f"gamma must be positive, got {gamma}")
+
+    A_raw = _as_2d_float64(Z_a, "Z_a")
+    B_raw = _as_2d_float64(Z_b, "Z_b")
+    if A_raw.shape[0] != B_raw.shape[0]:
+        raise ValueError(f"Sample count mismatch: {A_raw.shape[0]} vs {B_raw.shape[0]}")
+
+    if float(alpha) == 0.0:
+        mp = ProcrustesMap.fit(
+            A_raw,
+            B_raw,
+            scale_mode="frobenius" if rescale else "unit",
+            metadata={**(metadata or {}), "map": "soft_whitened_procrustes", "alpha": 0.0, "gamma": float(gamma)},
+        )
+        return mp.to_affine()
+
+    n = A_raw.shape[0]
+    mu_a = A_raw.mean(axis=0)
+    mu_b = B_raw.mean(axis=0)
+    A = A_raw - mu_a
+    B = B_raw - mu_b
+
+    def _damped_pow(X: FloatArray, power: float) -> FloatArray:
+        d = X.shape[1]
+        _, s, Vt = np.linalg.svd(X / np.sqrt(n), full_matrices=False)
+        eig = s ** 2
+        mean_eig = float(np.mean(eig)) if eig.size > 0 else 0.0
+        g0 = max(float(gamma) * mean_eig, 1e-12)
+        diag_vals = (eig + g0) ** power
+        floor_val = g0 ** power
+        return (Vt.T * (diag_vals - floor_val)[None, :]) @ Vt + floor_val * np.eye(d, dtype=np.float64)
+
+    half_a = 0.5 * float(alpha)
+    Wa_wh = _damped_pow(A, -half_a)
+    Wb_wh = _damped_pow(B, -half_a)
+    Wb_un = _damped_pow(B, +half_a)
+
+    A_w = A @ Wa_wh.T
+    B_w = B @ Wb_wh.T
+    U, _, Vt = np.linalg.svd(B_w.T @ A_w, full_matrices=False)
+    R_w = U @ Vt
+
+    W = Wb_un @ R_w @ Wa_wh
+    scale = 1.0
+    if rescale:
+        pred_norm = float(np.linalg.norm(A @ W.T, ord="fro"))
+        b_norm = float(np.linalg.norm(B, ord="fro"))
+        if pred_norm > 0.0:
+            scale = b_norm / pred_norm
+            W = W * scale
+
+    b = mu_b - W @ mu_a
+    meta = {
+        **(metadata or {}),
+        "map": "soft_whitened_procrustes",
+        "alpha": float(alpha),
+        "gamma": float(gamma),
+        "rescale": bool(rescale),
+        "scale": float(scale),
+    }
+    return AffineMap(weight=W, bias=b, metadata=meta)
+
+
+@dataclass(frozen=True)
+class DeviationNormRidgeMap:
+    """Closed-form Ridge map with per-sample deviation-norm matching to training ``rho_bar``.
+
+    Counteracts ridge shrinkage on cross-modal / noisy spaces by projecting each
+    predicted deviation ``(z_a - mu_a) @ W^T`` onto the sphere of radius
+    ``target_dev_norm = mean(||Z_b - mu_b||_2)`` centered at ``mu_b``.
+    """
+
+    mu_a: FloatArray
+    mu_b: FloatArray
+    weight: FloatArray  # shape (d_out, d_in)
+    target_dev_norm: float
+    alpha: float = 1.0
+    metadata: dict[str, Any] = field(default_factory=dict)
+
+    @property
+    def d_in(self) -> int:
+        return int(self.weight.shape[1])
+
+    @property
+    def d_out(self) -> int:
+        return int(self.weight.shape[0])
+
+    def transform(self, z_a: ArrayLike) -> FloatArray:
+        arr = np.asarray(z_a, dtype=np.float64)
+        single = arr.ndim == 1
+        if single:
+            arr = arr[None, :]
+        if arr.ndim != 2 or arr.shape[1] != self.d_in:
+            raise ValueError(f"Expected last dim {self.d_in}, got {arr.shape}")
+        delta = (arr - self.mu_a) @ self.weight.T
+        norms = np.linalg.norm(delta, axis=1, keepdims=True)
+        safe = np.where(norms > 1e-12, self.target_dev_norm / np.maximum(norms, 1e-12), 0.0)
+        out = self.mu_b + delta * safe
+        return out[0] if single else out
+
+    def save(self, path: str | Path) -> Path:
+        p = _npz_path(path)
+        p.parent.mkdir(parents=True, exist_ok=True)
+        np.savez(
+            p,
+            map_type="deviation_norm_ridge",
+            mu_a=self.mu_a,
+            mu_b=self.mu_b,
+            weight=self.weight,
+            target_dev_norm=np.array(self.target_dev_norm, dtype=np.float64),
+            alpha=np.array(self.alpha, dtype=np.float64),
+            metadata=np.array(json.dumps(self.metadata)),
+        )
+        return p
+
+    @classmethod
+    def load(cls, path: str | Path) -> DeviationNormRidgeMap:
+        with np.load(path, allow_pickle=False) as d:
+            return cls(
+                mu_a=np.asarray(d["mu_a"], dtype=np.float64),
+                mu_b=np.asarray(d["mu_b"], dtype=np.float64),
+                weight=np.asarray(d["weight"], dtype=np.float64),
+                target_dev_norm=float(d["target_dev_norm"]),
+                alpha=float(d["alpha"]),
+                metadata=json.loads(str(d["metadata"])),
+            )
+
+
+def fit_deviation_norm_ridge(
+    Z_a: ArrayLike,
+    Z_b: ArrayLike,
+    *,
+    alpha: float = 1.0,
+    metadata: dict[str, Any] | None = None,
+) -> DeviationNormRidgeMap:
+    """Fit a closed-form Ridge map coupled with per-sample deviation-norm matching."""
+    A_raw = _as_2d_float64(Z_a, "Z_a")
+    B_raw = _as_2d_float64(Z_b, "Z_b")
+    if A_raw.shape[0] != B_raw.shape[0]:
+        raise ValueError(f"Sample count mismatch: {A_raw.shape[0]} vs {B_raw.shape[0]}")
+
+    mu_a = A_raw.mean(axis=0)
+    mu_b = B_raw.mean(axis=0)
+    A = A_raw - mu_a
+    B = B_raw - mu_b
+
+    U, s, Vt = np.linalg.svd(A, full_matrices=False)
+    filt = s / (s ** 2 + float(alpha))
+    W = (B.T @ U) * filt[None, :] @ Vt
+    rho_bar = float(np.mean(np.linalg.norm(B, axis=1)))
+
+    return DeviationNormRidgeMap(
+        mu_a=mu_a,
+        mu_b=mu_b,
+        weight=W,
+        target_dev_norm=rho_bar,
+        alpha=float(alpha),
+        metadata={**(metadata or {}), "map": "deviation_norm_ridge", "alpha": float(alpha), "rho_bar": rho_bar},
+    )
+
+
+def fit_bures_wasserstein_map(
+    Z_a: ArrayLike,
+    Z_b: ArrayLike,
+    *,
+    tau: float = 1e-3,
+    metadata: dict[str, Any] | None = None,
+) -> AffineMap:
+    """Fit covariance-preserving Bures–Wasserstein / CCA-Procrustes linear map.
+
+    Computes ``W_BW = Sigma_y^{1/2} R Sigma_{x,tau}^{-1/2}`` where ``R`` aligns
+    the whitened source and target clouds orthogonally, avoiding ridge
+    covariance shrinkage on cross-modal and anisotropic targets.
+    """
+    if float(tau) <= 0.0:
+        raise ValueError(f"tau must be positive, got {tau}")
+    A_raw = _as_2d_float64(Z_a, "Z_a")
+    B_raw = _as_2d_float64(Z_b, "Z_b")
+    if A_raw.shape[0] != B_raw.shape[0]:
+        raise ValueError(f"Sample count mismatch: {A_raw.shape[0]} vs {B_raw.shape[0]}")
+
+    n = float(A_raw.shape[0])
+    mu_a = A_raw.mean(axis=0)
+    mu_b = B_raw.mean(axis=0)
+    A = A_raw - mu_a
+    B = B_raw - mu_b
+
+    cov_x = (A.T @ A) / n + float(tau) * np.eye(A.shape[1], dtype=np.float64)
+    cov_y = (B.T @ B) / n + float(tau) * np.eye(B.shape[1], dtype=np.float64)
+
+    eig_x, Q_x = np.linalg.eigh(cov_x)
+    eig_y, Q_y = np.linalg.eigh(cov_y)
+    eig_x = np.maximum(eig_x, 1e-12)
+    eig_y = np.maximum(eig_y, 1e-12)
+
+    inv_sqrt_x = (Q_x * (1.0 / np.sqrt(eig_x))[None, :]) @ Q_x.T
+    inv_sqrt_y = (Q_y * (1.0 / np.sqrt(eig_y))[None, :]) @ Q_y.T
+    sqrt_y = (Q_y * np.sqrt(eig_y)[None, :]) @ Q_y.T
+
+    # Align whitened source and target via orthogonal Procrustes
+    A_w = A @ inv_sqrt_x.T
+    B_w = B @ inv_sqrt_y.T
+    U, _, Vt = np.linalg.svd(B_w.T @ A_w, full_matrices=False)
+    R = U @ Vt
+
+    W = sqrt_y @ R @ inv_sqrt_x
+    b = mu_b - W @ mu_a
+    return AffineMap(
+        weight=W,
+        bias=b,
+        metadata={**(metadata or {}), "map": "bures_wasserstein", "tau": float(tau)},
+    )
+
+
+def dampen_orthogonal_residual(
+    mapped: ArrayLike,
+    reference_mean: ArrayLike,
+    reference_basis: ArrayLike,
+    *,
+    shrink: float = 0.5,
+) -> FloatArray:
+    """Shrink the residual component orthogonal to ``reference_basis`` by ``shrink``.
+
+    Decomposes ``delta = mapped - reference_mean`` into ``delta_par`` (inside the
+    orthonormal column span of ``reference_basis``) and ``delta_perp = delta - delta_par``,
+    returning ``reference_mean + delta_par + shrink * delta_perp``.
+    """
+    arr = np.asarray(mapped, dtype=np.float64)
+    single = arr.ndim == 1
+    if single:
+        arr = arr[None, :]
+    mu = np.asarray(reference_mean, dtype=np.float64)
+    basis = np.asarray(reference_basis, dtype=np.float64)
+    if basis.ndim != 2 or basis.shape[0] != arr.shape[1]:
+        raise ValueError(f"reference_basis must have shape ({arr.shape[1]}, r), got {basis.shape}")
+    if not (0.0 <= float(shrink) <= 1.0):
+        raise ValueError(f"shrink must be in [0, 1], got {shrink}")
+
+    delta = arr - mu[None, :]
+    par = (delta @ basis) @ basis.T
+    perp = delta - par
+    out = mu[None, :] + par + float(shrink) * perp
+    return out[0] if single else out
+
+
+@dataclass(frozen=True)
+class OrthogonalDampedMap:
+    """Wrapper applying orthogonal residual dampening after any base linear map."""
+
+    base_map: ProcrustesMap | AffineMap
+    reference_mean: FloatArray
+    reference_basis: FloatArray  # shape (d_out, rank), orthonormal columns
+    shrink: float = 0.5
+    metadata: dict[str, Any] = field(default_factory=dict)
+
+    @property
+    def d_in(self) -> int:
+        return self.base_map.d_in
+
+    @property
+    def d_out(self) -> int:
+        return self.base_map.d_out
+
+    @classmethod
+    def from_targets(
+        cls,
+        base_map: ProcrustesMap | AffineMap,
+        Z_target: ArrayLike,
+        *,
+        rank: int = 256,
+        shrink: float = 0.5,
+        metadata: dict[str, Any] | None = None,
+    ) -> OrthogonalDampedMap:
+        """Estimate target subspace basis from ``Z_target`` top-``rank`` PCs and wrap ``base_map``."""
+        T = _as_2d_float64(Z_target, "Z_target")
+        if T.shape[1] != base_map.d_out:
+            raise ValueError(f"Z_target dim {T.shape[1]} != base_map.d_out {base_map.d_out}")
+        mu = T.mean(axis=0)
+        Tc = T - mu
+        r = max(1, min(int(rank), T.shape[0], T.shape[1]))
+        _, _, Vt = np.linalg.svd(Tc, full_matrices=False)
+        basis = Vt[:r].T
+        return cls(
+            base_map=base_map,
+            reference_mean=mu,
+            reference_basis=basis,
+            shrink=float(shrink),
+            metadata={**(metadata or {}), "rank": r, "shrink": float(shrink)},
+        )
+
+    def transform(self, z_a: ArrayLike) -> FloatArray:
+        mapped = self.base_map.transform(z_a)
+        return dampen_orthogonal_residual(
+            mapped, self.reference_mean, self.reference_basis, shrink=self.shrink
+        )
+
+    def to_affine(self) -> AffineMap:
+        aff = self.base_map.to_affine()
+        d = self.d_out
+        P = self.reference_basis @ self.reference_basis.T
+        D = P + float(self.shrink) * (np.eye(d, dtype=np.float64) - P)
+        W = D @ aff.weight
+        b = self.reference_mean + D @ (aff.bias - self.reference_mean)
+        return AffineMap(weight=W, bias=b, metadata={**aff.metadata, **self.metadata, "orthogonal_damped": True})
+
+    def save(self, path: str | Path) -> Path:
+        p = _npz_path(path)
+        p.parent.mkdir(parents=True, exist_ok=True)
+        aff = self.base_map.to_affine()
+        np.savez(
+            p,
+            map_type="orthogonal_damped",
+            base_weight=aff.weight,
+            base_bias=aff.bias,
+            reference_mean=self.reference_mean,
+            reference_basis=self.reference_basis,
+            shrink=np.array(self.shrink, dtype=np.float64),
+            metadata=np.array(json.dumps(self.metadata)),
+        )
+        return p
+
+    @classmethod
+    def load(cls, path: str | Path) -> OrthogonalDampedMap:
+        with np.load(path, allow_pickle=False) as d:
+            base = AffineMap(
+                weight=np.asarray(d["base_weight"], dtype=np.float64),
+                bias=np.asarray(d["base_bias"], dtype=np.float64),
+            )
+            return cls(
+                base_map=base,
+                reference_mean=np.asarray(d["reference_mean"], dtype=np.float64),
+                reference_basis=np.asarray(d["reference_basis"], dtype=np.float64),
+                shrink=float(d["shrink"]),
+                metadata=json.loads(str(d["metadata"])),
+            )
+
+
 @dataclass
 class GeneralizedProcrustesHub:
     """Shared canonical coordinate space aligning N models simultaneously (Fig. 6).
@@ -1348,3 +1778,4 @@ class SufficientStats:
             obj.xty = np.asarray(d["xty"], dtype=np.float64)
             obj.yty = np.asarray(d["yty"], dtype=np.float64)
             return obj
+
